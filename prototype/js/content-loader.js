@@ -77,7 +77,8 @@
         problems.push(`chat_messages.csv row ${rec._row}: type "${rec.type}" isn't one of ${chatTypes.join(", ")}.`);
         continue;
       }
-      messages[type].push(rec.message);
+      // username is optional: filled in, the message always comes from that chatter.
+      messages[type].push({ text: rec.message, username: rec.username || "" });
     }
 
     // --- Usernames ---

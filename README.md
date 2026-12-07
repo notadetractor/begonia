@@ -1,6 +1,6 @@
 # begonia
 
-A narrative management sim where you manage SnarkGuyBill, a streamer who cares only about money and himself.
+A narrative management sim where you manage GoutSydeBill, a streamer who cares only about money and himself.
 
 ## What's in this repo
 

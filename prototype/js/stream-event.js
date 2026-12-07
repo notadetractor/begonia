@@ -5,8 +5,8 @@
 // message, and reports what happened through onEvent(type, data):
 //   "line"    Bill starts a new line of the script
 //   "chat"    a new chat message appears (can be deleted now)
-//   "read"    Bill read a message; data.effect holds the stat change
-//   "deleted" the player deleted a message in time
+//   "read"    Bill read a message; data.effect holds the stat changes
+//   "deleted" the player deleted a message; data.effect holds the stat changes
 //   "tick"    time moved forward
 //   "end"     the stream finished; data holds the results
 // Keeping rules apart from the display means the view (or the art) can
@@ -20,6 +20,11 @@
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
+  }
+
+  // Adds one effect ({ selfRegard: -5, rage: +4 }) into a running total.
+  function addInto(total, effect) {
+    for (const [stat, n] of Object.entries(effect || {})) total[stat] = (total[stat] || 0) + n;
   }
 
   class StreamEvent {
@@ -38,22 +43,23 @@
     }
 
     emptyResults() {
+      // Best case: you delete every message that would hurt Self-Regard.
+      // Worst case: you delete nothing.
       let best = 0;
       let worst = 0;
-      for (const def of Object.values(this.cfg.chatMix)) {
-        if (def.ego > 0) best += def.ego * def.count;
-        worst += (def.ego || 0) * def.count;
+      for (const chat of this.chats) {
+        const sr = (chat.onRead && chat.onRead.selfRegard) || 0;
+        if (sr > 0) best += sr;
+        worst += sr;
       }
+      const counts = {};
+      for (const type of Object.keys(this.cfg.chatMix)) counts[type] = { total: 0, read: 0, deleted: 0 };
+      for (const chat of this.chats) counts[chat.category].total++;
       return {
-        egoDelta: 0,
-        frustrationDelta: 0,
-        bestPossibleEgo: best,
-        unmoderatedEgo: worst,
-        negativesTotal: this.cfg.chatMix.negative ? this.cfg.chatMix.negative.count : 0,
-        negativesCaught: 0,
-        negativesMissed: 0,
-        positivesDeleted: 0,
-        neutralDeleted: 0,
+        changes: {},              // total stat changes this stream, e.g. { selfRegard: 12, rage: 8 }
+        counts,                   // per type: how many appeared, were read, were deleted
+        bestPossibleSelfRegard: best,
+        unmoderatedSelfRegard: worst,
       };
     }
 
@@ -61,39 +67,50 @@
       const s = this.cfg.stream;
       let list = [];
       for (const [category, def] of Object.entries(this.cfg.chatMix)) {
-        const texts = shuffle((pool.messages[category] || []).slice(), this.rng);
-        if (!texts.length && def.count > 0) {
-          console.warn(`No chat messages written for category "${category}".`);
+        const choices = shuffle((pool.messages[category] || []).slice(), this.rng);
+        if (!choices.length) {
+          if (def.count > 0) console.warn(`No chat messages written for type "${category}".`);
           continue;
         }
         for (let i = 0; i < def.count; i++) {
+          const m = choices[i % choices.length];
           list.push({
             category,
-            text: texts[i % texts.length],
-            effect: { ego: def.ego || 0, frustration: def.frustration || 0 },
+            text: m.text,
+            user: m.username || "",       // filled in below if blank
+            onRead: def.onRead || {},
+            onDelete: def.onDelete || {},
           });
         }
       }
       list = shuffle(list, this.rng);
 
+      // Messages without a named chatter get a random username.
       const users = shuffle(pool.usernames.slice(), this.rng);
+      let u = 0;
+      for (const chat of list) if (!chat.user) chat.user = users[u++ % users.length];
+
+      // Arrival times, 1.5-2 seconds apart. If the last message wouldn't be
+      // read before the stream ends, squeeze the gaps slightly so it is.
+      const times = [];
       let t = s.firstChatAt;
+      for (let i = 0; i < list.length; i++) {
+        times.push(t);
+        t += s.chatIntervalMin + this.rng() * (s.chatIntervalMax - s.chatIntervalMin);
+      }
+      const lastAllowed = this.duration - s.readDelaySeconds - 0.5;
+      const lastTime = times[times.length - 1];
+      if (lastTime > lastAllowed && lastTime > s.firstChatAt) {
+        const squeeze = (lastAllowed - s.firstChatAt) / (lastTime - s.firstChatAt);
+        for (let i = 0; i < times.length; i++) times[i] = s.firstChatAt + (times[i] - s.firstChatAt) * squeeze;
+      }
+
       list.forEach((chat, i) => {
         chat.id = i + 1;
-        chat.user = users[i % users.length];
-        chat.at = t;
-        chat.readAt = t + s.readDelaySeconds;
+        chat.at = times[i];
+        chat.readAt = times[i] + s.readDelaySeconds;
         chat.status = "queued"; // queued -> live -> read | deleted
-        t += s.chatIntervalMin + this.rng() * (s.chatIntervalMax - s.chatIntervalMin);
       });
-
-      const last = list[list.length - 1];
-      if (last && last.readAt > this.duration) {
-        console.warn(
-          `The last chat is read at ${last.readAt.toFixed(1)}s, after the stream ends. ` +
-          `It will be read at the end. Lower the chat count or interval in config.js.`
-        );
-      }
       return list;
     }
 
@@ -145,10 +162,9 @@
     read(chat) {
       chat.status = "read";
       const r = this.results;
-      r.egoDelta += chat.effect.ego;
-      r.frustrationDelta += chat.effect.frustration;
-      if (chat.category === "negative") r.negativesMissed++;
-      this.emit("read", { chat, effect: chat.effect });
+      r.counts[chat.category].read++;
+      addInto(r.changes, chat.onRead);
+      this.emit("read", { chat, effect: chat.onRead });
     }
 
     deleteChat(id) {
@@ -156,10 +172,9 @@
       if (!this.running || !chat || chat.status !== "live") return false;
       chat.status = "deleted";
       const r = this.results;
-      if (chat.category === "negative") r.negativesCaught++;
-      else if (chat.category === "positive") r.positivesDeleted++;
-      else r.neutralDeleted++;
-      this.emit("deleted", chat);
+      r.counts[chat.category].deleted++;
+      addInto(r.changes, chat.onDelete);
+      this.emit("deleted", { chat, effect: chat.onDelete });
       return true;
     }
 

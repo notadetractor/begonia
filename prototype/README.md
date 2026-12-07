@@ -1,6 +1,6 @@
-# SnarkGuyBill — Stream Prototype (HTML/JS)
+# GoutSydeBill — Stream Prototype (HTML/JS)
 
-A playable 60-second stream. You're Bill's moderator: delete the nasty chat messages before he reads them, and leave the compliments alone.
+A playable 60-second stream. You're Bill's moderator: delete his Detractors before he reads them, and leave his Dents alone.
 
 This is the **design prototype**: a quick place to try ideas and tune numbers. The full game is being built in Godot.
 
@@ -20,22 +20,36 @@ If you double-click `index.html` instead, the start screen tells you it can't lo
 
 | File | What it controls |
 |---|---|
-| `data/chat_messages.csv` | What chat says, and whether each message is positive, neutral or negative |
+| `data/chat_messages.csv` | What chat says, whether each message is from a Dent, a Detractor or neither, and which chatter posts it |
 | `data/chat_usernames.csv` | The names chat messages are posted under |
 | `data/streamer_script.csv` | Everything Bill says during a stream |
-| `js/config.js` | All the numbers: stream length, chat timing, ego per message, starting stats |
+| `js/config.js` | All the numbers: stream length, chat timing, what each message does to Bill's stats, starting stats, the 220 warnings |
 | `js/assets.js` | Which art file is used where, and the hoof cursor |
 
 `data/README.md` explains the spreadsheet files step by step.
 
-## Ego balance
+## Bill's stats
 
-Each stream uses a fixed number of messages from each type (`chatMix` in `js/config.js`), so the totals are always the same:
+| Stat | Range | Danger |
+|---|---|---|
+| Followers, Money | Any number | (none yet) |
+| Self-Regard | 0–220 | **Low**: 220 WARNING at 44 or below, 220 at 17 or below |
+| Paranoia | 0–220 | **High**: 220 WARNING at 180, 220 at 220 |
+| Rage | 0–220 | **High**: 220 WARNING at 180, 220 at 220 |
 
-- 10 positive × +10 = **+100 Ego** if you moderate perfectly
-- 6 negative × −25 = −150, so **−50 Ego** if nobody moderates
+The 0–220 stats also show a band (Very low, Low, Moderate, High, Very high, Extreme), NSO's ranges doubled. Bands, thresholds and starting values are in `js/config.js` under `stats` and `startingStats`. What happens at 220 is still to be designed; for now the stat flashes and a banner appears.
 
-Only the order, the exact texts and the usernames are shuffled.
+## What chat does to Bill
+
+Each stream uses a fixed number of messages from each type (`chatMix` in `js/config.js`):
+
+| Type | Per stream | When Bill reads it | When you delete it |
+|---|---|---|---|
+| Dent | 10 | Self-Regard +2 | Paranoia +3 |
+| Neutral | 12 | nothing | nothing |
+| Detractor | 6 | Self-Regard −5, Rage +4, Paranoia +3 | nothing |
+
+So a perfectly moderated stream gives **+20 Self-Regard**, and an unmoderated one **−10**. You have 6.5 seconds to delete each message before Bill reads it (`readDelaySeconds`). Only the order, the exact texts and the random usernames are shuffled.
 
 ## How the code is organized
 
@@ -47,6 +61,8 @@ Only the order, the exact texts and the usernames are shuffled.
 | `js/stream-view.js` | Draws the stream and reacts to events. No rules. |
 | `js/stream-scene.js` | Draws the room and Bill, and sizes the stream window to fit the room. |
 | `js/ui-skin.js` | Applies the window art and the hoof cursor. |
+
+**Fonts:** PixelMplus, in `assets/fonts/` with its license. See `assets/fonts/README.md`.
 | `js/main.js` | Loads everything and runs the game loop. |
 
 ## Art
@@ -56,5 +72,6 @@ Files in `assets/` keep the artist's names, and their originals are in `../art-s
 - **Room:** `assets/backgrounds/bg_layer1.png`–`bg_layer6.png` (320×200 each), stacked back to front. Bill sits between layer 3 (side table) and layer 4 (desk), at `billPosition` in `js/assets.js`.
 - **Bill:** stacked 64×64 layers: chair, then body, then head. Poses are `front`, `threeQuarter` (the artist's `side`/`34` files) and `profile`. While Bill talks, he swivels front → 3/4 → front → mirrored 3/4. Speed and order are in `js/config.js` under `bill`.
 - **Window frame:** `assets/ui/titlebar_*.png` and `window_*.png` are cut from the artist's `window_1.png`. Their border sizes are in `js/assets.js` under `ui`.
+- **Stat icons:** each stat in the bar along the bottom has one of Bill's mood heads: joy (Followers), grin (Money), smug (Self-Regard), anxious (Paranoia), raging (Rage). They're the artist's 64×64 head sprites, cropped to the face and drawn at 2×. To change one, point it at a different head file in `js/assets.js` under `statIcons`.
 - **Hoof cursor:** `piggycursorC1.png` normally, `piggycursorC2.png` while the mouse button is held. `hotspot` sets the exact pixel that clicks, and `scale` makes it bigger.
 - Pixel art is always scaled by whole numbers (2×, 3×) when there's room, so pixels stay sharp.
