@@ -7,7 +7,7 @@
 // ============================================================
 
 window.ASSET_MANIFEST = {
-  // SnarkGuyBill is built from stacked layers (chair, body, head).
+  // GoutSydeBill is built from stacked layers (chair, body, head).
   // Every layer image is 64x64 and lines up when stacked, so no offsets are needed.
   bill: {
     frameSize: 64, // width and height of each sprite image, in pixels
@@ -37,6 +37,21 @@ window.ASSET_MANIFEST = {
         body:  "assets/sprites/dsp_body_side.png",
         head:  "assets/sprites/dsp_head_side.png",
       },
+    },
+  },
+
+  // Mood heads used as icons in the stats strip. Any of the artist's 64x64
+  // head sprites works. "crop" is the part of the image shown (the face),
+  // in art pixels: [x, y, width, height]. It's drawn at "scale" times size.
+  statIcons: {
+    crop: [20, 4, 24, 33],
+    scale: 2,
+    icons: {
+      followers:  "assets/sprites/dsp_head_front_joy.png",
+      money:      "assets/sprites/dsp_head_front_grin.png",
+      selfRegard: "assets/sprites/dsp_head_front_smug.png",
+      paranoia:   "assets/sprites/dsp_head_front_anxious.png",
+      rage:       "assets/sprites/dsp_head_front_raging.png",
     },
   },
 

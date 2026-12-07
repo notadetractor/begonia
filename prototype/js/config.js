@@ -17,35 +17,72 @@ window.GAME_CONFIG = {
     firstChatAt: 1.0,      // seconds before the first chat appears
     chatIntervalMin: 1.5,  // shortest gap between chat messages (seconds)
     chatIntervalMax: 2.0,  // longest gap between chat messages (seconds)
-    readDelaySeconds: 3.5, // how long you have to delete a message before Bill reads it
+    readDelaySeconds: 6.5, // how long you have to delete a message before Bill reads it
   },
 
-  // How many of each kind of message appear per stream, and what each one
-  // does when Bill reads it. Deleted messages have no effect.
-  // The names (positive, neutral, negative) are the values allowed in the
-  // "type" column of data/chat_messages.csv.
-  //
-  // With these numbers:
-  //   10 positive x +10 ego  = +100 ego (the best possible stream)
-  //    6 negative x -25 ego  = -150 ego
-  //   If nobody moderates, the stream nets 100 - 150 = -50 ego.
-  //
-  // Keep (count x average gap) + firstChatAt + readDelaySeconds under
-  // durationSeconds, or the last messages get read at the very end.
-  chatMix: {
-    positive: { count: 10, ego: 10,  frustration: 0 },
-    neutral:  { count: 12, ego: 0,   frustration: 0 },
-    negative: { count: 6,  ego: -25, frustration: 15 },
+  // ------------------------------------------------------------
+  // STATS
+  // ------------------------------------------------------------
+  // Self-Regard, Paranoia and Rage run from 0 to 220 (the "220" alert).
+  // Followers and Money are plain numbers with no cap.
+  stats: {
+    max: 220,
+    // Labels for ranges of the 0-220 stats (NSO's bands, doubled).
+    bands: [
+      { from: 0,   label: "Very low" },
+      { from: 40,  label: "Low" },
+      { from: 80,  label: "Moderate" },
+      { from: 120, label: "High" },
+      { from: 160, label: "Very high" },
+      { from: 200, label: "Extreme" },
+    ],
+    // When each stat shows the "220 WARNING", and when it hits "220".
+    // Rage and Paranoia are dangerous when HIGH; Self-Regard when LOW.
+    danger: {
+      rage:       { direction: "high", warnAt: 180, alertAt: 220 },
+      paranoia:   { direction: "high", warnAt: 180, alertAt: 220 },
+      selfRegard: { direction: "low",  warnAt: 44,  alertAt: 17 },
+    },
   },
 
-  // Bill's stats at the start of the game. Only Ego and Frustration change
-  // during a stream right now; the others are here for later systems.
+  // Bill's stats at the start of the game.
   startingStats: {
     followers: 1204,
     money: 37,
-    ego: 50,
-    trust: 0,
-    frustration: 0,
+    selfRegard: 100,
+    paranoia: 40,
+    rage: 40,
+  },
+
+  // ------------------------------------------------------------
+  // CHAT
+  // ------------------------------------------------------------
+  // How many of each kind of message appear per stream, and what each does.
+  //   onRead:   applied when Bill reads the message (you didn't delete it)
+  //   onDelete: applied when you delete it
+  // The names (dent, neutral, detractor) are the values allowed in the
+  // "type" column of data/chat_messages.csv.
+  //
+  // With these numbers:
+  //   10 dents      x +2 Self-Regard = +20 (the best possible stream)
+  //    6 detractors x -5 Self-Regard = -30
+  //   If nobody moderates, the stream nets 20 - 30 = -10 Self-Regard.
+  chatMix: {
+    dent: {
+      count: 10,
+      onRead:   { selfRegard: +2 },
+      onDelete: { paranoia: +3 },          // "why are my mods deleting my fans?"
+    },
+    neutral: {
+      count: 12,
+      onRead:   {},
+      onDelete: {},
+    },
+    detractor: {
+      count: 6,
+      onRead:   { selfRegard: -5, rage: +4, paranoia: +3 },
+      onDelete: {},
+    },
   },
 
   // Screen layout. The stream window is sized to fit the room art; the chat
@@ -74,9 +111,9 @@ window.GAME_CONFIG = {
     ],
   },
 
-  // Frustration thresholds that change Bill's face.
+  // Rage levels that change Bill's mood (for mood faces later).
   moods: {
-    annoyedAt: 25,
-    furiousAt: 60,
+    annoyedAt: 120,
+    furiousAt: 180,
   },
 };

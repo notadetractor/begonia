@@ -3,13 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SnarkGuyBill Live</title>
+<title>GoutSydeBill Live</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Tab icon: cropped from the artist's dsp_head_34_babymouth.png -->
 <link rel="icon" type="image/png" href="assets/ui/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,7 +14,7 @@
   <!-- The whole game lives in one OS-style window. Its art comes from js/assets.js (ui). -->
   <div class="os-window" id="game-window">
     <div class="titlebar">
-      <span class="title-text">SnarkGuyBill Live</span>
+      <span class="title-text">GoutSydeBill Live</span>
       <div class="title-buttons">
         <span class="tb-btn" aria-hidden="true"></span>
         <button class="tb-btn" id="fullscreen-button" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen"></button>
@@ -30,7 +27,7 @@
         <div class="channel">
           <span class="avatar" aria-hidden="true">B</span>
           <div class="channel-text">
-            <div class="channel-name">SnarkGuyBill</div>
+            <div class="channel-name">GoutSydeBill</div>
             <div class="channel-sub" id="slot-label">Day 1 · Day Stream</div>
           </div>
         </div>
@@ -48,7 +45,7 @@
 
               <!-- The room and Bill are drawn from the art listed in js/assets.js -->
               <div class="bill" id="bill" data-mood="smug">
-                <canvas class="bill-canvas" id="bill-canvas" role="img" aria-label="SnarkGuyBill at his streaming desk"></canvas>
+                <canvas class="bill-canvas" id="bill-canvas" role="img" aria-label="GoutSydeBill at his streaming desk"></canvas>
               </div>
 
               <div class="pop-layer" id="pop-layer" aria-hidden="true"></div>
@@ -57,8 +54,8 @@
               <div class="overlay" id="start-screen">
                 <div class="win overlay-card">
                   <p class="eyebrow">Your job: moderator</p>
-                  <h1>Keep chat nice to Bill</h1>
-                  <p>Bill goes live for 60 seconds. Delete the nasty messages before he reads them. Leave the compliments alone. He needs those.</p>
+                  <h1>Protect Bill from his Detractors</h1>
+                  <p>Bill goes live for 60 seconds. Delete the Detractors before he reads them. Leave his Dents alone: he needs the praise, and seeing them deleted makes him paranoid.</p>
                   <button class="btn" id="start-button" type="button">Go live</button>
                   <div class="content-report" id="content-report" aria-live="polite"></div>
                 </div>
@@ -68,16 +65,17 @@
                 <div class="win overlay-card results">
                   <p class="eyebrow">Stream over</p>
                   <div class="result-head">
-                    <span class="result-ego" id="result-ego">0</span>
-                    <span class="result-ego-label">Ego this stream</span>
+                    <span class="result-ego" id="result-selfRegard">0</span>
+                    <span class="result-ego-label">Self-Regard this stream</span>
                   </div>
                   <p class="verdict" id="result-verdict"></p>
                   <dl class="result-grid">
-                    <div><dt>Trolls deleted</dt><dd id="result-caught">0</dd></div>
-                    <div><dt>Trolls Bill read</dt><dd id="result-missed">0</dd></div>
-                    <div><dt>Frustration</dt><dd id="result-frustration">0</dd></div>
-                    <div><dt>Fans deleted</dt><dd id="result-positive">0</dd></div>
+                    <div><dt>Detractors deleted</dt><dd id="result-caught">0</dd></div>
+                    <div><dt>Detractors Bill read</dt><dd id="result-missed">0</dd></div>
+                    <div><dt>Dents deleted</dt><dd id="result-dents">0</dd></div>
                     <div><dt>Normal chat deleted</dt><dd id="result-neutral">0</dd></div>
+                    <div><dt>Rage</dt><dd id="result-rage">0</dd></div>
+                    <div><dt>Paranoia</dt><dd id="result-paranoia">0</dd></div>
                   </dl>
                   <p class="result-range" id="result-range"></p>
                   <button class="btn" id="again-button" type="button">Run it back</button>
@@ -88,16 +86,7 @@
 
           <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
 
-          <dl class="win hud">
-            <div class="stat"><dt>Followers</dt><dd id="stat-followers">0</dd></div>
-            <div class="stat"><dt>Money</dt><dd id="stat-money">$0</dd></div>
-            <div class="stat stat-ego"><dt>Ego</dt><dd id="stat-ego">0</dd></div>
-            <div class="stat"><dt>Trust</dt><dd id="stat-trust">0</dd></div>
-            <div class="stat stat-frustration">
-              <dt>Frustration</dt><dd id="stat-frustration">0</dd>
-              <div class="meter" aria-hidden="true"><div class="meter-fill" id="frustration-fill"></div></div>
-            </div>
-          </dl>
+
         </section>
 
         <aside class="win chat" aria-label="Stream chat">
@@ -111,6 +100,52 @@
           </div>
           <p class="chat-foot">Click a message to delete it. The bar shows how long until Bill reads it.</p>
         </aside>
+        <!-- Bill's stats. Each has a mood-head icon (set in js/assets.js under statIcons).
+             Self-Regard, Paranoia and Rage show a value out of 220, a bar, and the band name.
+             The tick on each bar marks where the 220 WARNING starts. -->
+        <div class="win hud" role="group" aria-label="Bill's stats">
+          <div class="stat stat-plain" data-stat="followers">
+            <div class="stat-icon" data-icon="followers" aria-hidden="true"></div>
+            <div class="stat-body">
+              <div class="stat-name">Followers</div>
+              <div class="stat-value" id="stat-followers">0</div>
+            </div>
+          </div>
+          <div class="stat stat-plain" data-stat="money">
+            <div class="stat-icon" data-icon="money" aria-hidden="true"></div>
+            <div class="stat-body">
+              <div class="stat-name">Money</div>
+              <div class="stat-value" id="stat-money">$0</div>
+            </div>
+          </div>
+          <div class="stat stat-meter" data-stat="selfRegard" data-danger="ok">
+            <div class="stat-icon" data-icon="selfRegard" aria-hidden="true"></div>
+            <div class="stat-body">
+              <div class="stat-name">Self-Regard</div>
+              <div class="stat-value"><span id="stat-selfRegard">0</span><span class="stat-max">/220</span></div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill" id="fill-selfRegard"></div><div class="meter-mark" id="mark-selfRegard"></div></div>
+              <div class="stat-band"><span id="band-selfRegard"></span><span class="stat-flag" id="flag-selfRegard"></span></div>
+            </div>
+          </div>
+          <div class="stat stat-meter" data-stat="paranoia" data-danger="ok">
+            <div class="stat-icon" data-icon="paranoia" aria-hidden="true"></div>
+            <div class="stat-body">
+              <div class="stat-name">Paranoia</div>
+              <div class="stat-value"><span id="stat-paranoia">0</span><span class="stat-max">/220</span></div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill" id="fill-paranoia"></div><div class="meter-mark" id="mark-paranoia"></div></div>
+              <div class="stat-band"><span id="band-paranoia"></span><span class="stat-flag" id="flag-paranoia"></span></div>
+            </div>
+          </div>
+          <div class="stat stat-meter" data-stat="rage" data-danger="ok">
+            <div class="stat-icon" data-icon="rage" aria-hidden="true"></div>
+            <div class="stat-body">
+              <div class="stat-name">Rage</div>
+              <div class="stat-value"><span id="stat-rage">0</span><span class="stat-max">/220</span></div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill" id="fill-rage"></div><div class="meter-mark" id="mark-rage"></div></div>
+              <div class="stat-band"><span id="band-rage"></span><span class="stat-flag" id="flag-rage"></span></div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   </div>

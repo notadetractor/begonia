@@ -5,7 +5,17 @@
 
 (function () {
   const USER_COLORS = ["--u1", "--u2", "--u3", "--u4", "--u5", "--u6"];
-  const STAT_KEYS = ["followers", "money", "ego", "trust", "frustration"];
+
+  // Display names for stats, used in pop-ups, warnings and results.
+  const STAT_NAMES = {
+    followers: "Followers",
+    money: "Money",
+    selfRegard: "Self-Regard",
+    paranoia: "Paranoia",
+    rage: "Rage",
+  };
+  // The 0-220 stats shown with a bar, in screen order.
+  const METER_STATS = ["selfRegard", "paranoia", "rage"];
 
   function colorFor(name) {
     let h = 0;
@@ -33,6 +43,7 @@
       this.items = new Map(); // chat id -> { li, bar, chat }
       this.onDelete = null;
       this.onStart = null;
+      this.lastDanger = {};
 
       this.applyAssets(assets || {});
       this.$("start-button").addEventListener("click", () => this.onStart && this.onStart());
@@ -42,13 +53,13 @@
         if (row && this.onDelete) this.onDelete(Number(row.dataset.id));
       });
 
+      this.setupMeters();
       state.onChange((stats, changed) => this.renderStats(changed));
       this.renderStats({});
       this.renderSlot();
-      this.setMood();
     }
 
-    // Build Bill from his sprites, and swap in a background if there is one.
+    // Build Bill from his sprites, and the window art.
     applyAssets(assets) {
       applyUiSkin(assets.ui);
       const win = this.$("game-window");
@@ -68,7 +79,35 @@
         below: [q(".progress"), q(".hud")],
         chat: q(".chat"),
       };
+      this.setupIcons(assets.statIcons);
       this.rig = new StreamScene(this.$("bill-canvas"), this.$("stage"), assets.bill, assets.scene, this.cfg.bill, layout, this.cfg.layout);
+    }
+
+    // Draws each stat's mood-head icon: the face cropped out of the
+    // artist's 64x64 head and enlarged with crisp pixels.
+    setupIcons(statIcons) {
+      if (!statIcons) return;
+      const [x, y, w, h] = statIcons.crop;
+      const k = statIcons.scale;
+      for (const el of document.querySelectorAll(".stat-icon")) {
+        const file = statIcons.icons[el.dataset.icon];
+        if (!file) { el.hidden = true; continue; }
+        el.style.width = `${w * k}px`;
+        el.style.height = `${h * k}px`;
+        el.style.backgroundImage = `url("${file}")`;
+        el.style.backgroundSize = `${64 * k}px ${64 * k}px`;
+        el.style.backgroundPosition = `${-x * k}px ${-y * k}px`;
+      }
+    }
+
+    // Puts a tick on each bar where the 220 WARNING starts.
+    setupMeters() {
+      const max = this.cfg.stats.max;
+      for (const key of METER_STATS) {
+        const d = this.cfg.stats.danger[key];
+        const mark = this.$(`mark-${key}`);
+        if (d && mark) mark.style.left = `${(d.warnAt / max) * 100}%`;
+      }
     }
 
     setStartEnabled(on, label) {
@@ -112,28 +151,47 @@
 
     renderStats(changed) {
       const stats = this.state.stats;
-      for (const key of STAT_KEYS) {
-        const el = this.$(`stat-${key}`);
-        if (!el) continue;
-        el.textContent = key === "money" ? `$${stats[key]}` : stats[key].toLocaleString();
-        if (changed[key]) {
-          const box = el.closest(".stat");
-          box.classList.remove("bump-up", "bump-down");
-          void box.offsetWidth; // restart the animation
-          box.classList.add(changed[key] > 0 ? "bump-up" : "bump-down");
-        }
-      }
-      const fr = this.$("frustration-fill");
-      if (fr) fr.style.width = `${stats.frustration}%`;
+      const max = this.cfg.stats.max;
+      this.$("stat-followers").textContent = stats.followers.toLocaleString();
+      this.$("stat-money").textContent = `$${stats.money.toLocaleString()}`;
       this.$("viewers").textContent = `${stats.followers.toLocaleString()} followers`;
+
+      for (const key of METER_STATS) {
+        const value = stats[key];
+        this.$(`stat-${key}`).textContent = value;
+        this.$(`fill-${key}`).style.width = `${(value / max) * 100}%`;
+        this.$(`band-${key}`).textContent = this.state.band(key);
+
+        const danger = this.state.danger(key);
+        const box = document.querySelector(`.stat[data-stat="${key}"]`);
+        box.dataset.danger = danger;
+        this.$(`flag-${key}`).textContent = danger === "alert" ? "220" : danger === "warning" ? "220 WARNING" : "";
+
+        // Announce when a stat crosses into warning or alert.
+        const before = this.lastDanger[key] || "ok";
+        if (danger !== before && danger !== "ok" && this.items.size) {
+          this.banner(
+            danger === "alert" ? `220 — ${STAT_NAMES[key]}` : `220 WARNING — ${STAT_NAMES[key]}`,
+            danger
+          );
+        }
+        this.lastDanger[key] = danger;
+      }
+
+      for (const key of Object.keys(changed)) {
+        const box = document.querySelector(`.stat[data-stat="${key}"]`);
+        if (!box) continue;
+        box.classList.remove("bump-up", "bump-down");
+        void box.offsetWidth; // restart the animation
+        box.classList.add(changed[key] > 0 ? "bump-up" : "bump-down");
+      }
       this.setMood();
     }
 
     setMood() {
-      const f = this.state.stats.frustration;
+      const r = this.state.stats.rage;
       const m = this.cfg.moods;
-      const mood = f >= m.furiousAt ? "furious" : f >= m.annoyedAt ? "annoyed" : "smug";
-      this.bill.dataset.mood = mood;
+      this.bill.dataset.mood = r >= m.furiousAt ? "furious" : r >= m.annoyedAt ? "annoyed" : "smug";
     }
 
     reset() {
@@ -152,8 +210,8 @@
         case "start": return this.onStreamStart(data);
         case "line": return this.showLine(data);
         case "chat": return this.addChat(data);
-        case "read": return this.markRead(data.chat);
-        case "deleted": return this.markDeleted(data);
+        case "read": return this.markRead(data.chat, data.effect);
+        case "deleted": return this.markDeleted(data.chat, data.effect);
         case "tick": return this.onTick(data);
         case "end": return this.showResults(data);
       }
@@ -183,12 +241,13 @@
       const li = document.createElement("li");
       li.className = "chat-item is-live";
       li.innerHTML = `
-        <button class="chat-row" type="button" data-id="${chat.id}" aria-label="Delete message from ${chat.user}">
+        <button class="chat-row" type="button" data-id="${chat.id}">
           <span class="chat-user"></span><span class="chat-text"></span>
           <span class="chat-del" aria-hidden="true">Delete</span>
         </button>
         <span class="chat-timer" aria-hidden="true"><span></span></span>
         <span class="chat-tag" aria-hidden="true"></span>`;
+      li.querySelector(".chat-row").setAttribute("aria-label", `Delete message from ${chat.user}`);
       const user = li.querySelector(".chat-user");
       user.textContent = chat.user;
       user.style.color = colorFor(chat.user);
@@ -198,27 +257,36 @@
       this.chatList.scrollTop = this.chatList.scrollHeight;
     }
 
-    markRead(chat) {
+    // Applies an effect to Bill's stats and shows what changed.
+    applyEffect(effect) {
+      const changed = this.state.apply(effect || {});
+      let i = 0;
+      for (const [key, n] of Object.entries(changed)) {
+        // Self-Regard going up is good; everything else going up is bad.
+        const good = key === "selfRegard" ? n > 0 : n < 0;
+        this.pop(`${signed(n)} ${STAT_NAMES[key] || key}`, good ? "good" : "bad", i++);
+      }
+      return changed;
+    }
+
+    markRead(chat, effect) {
       const item = this.items.get(chat.id);
       if (!item) return;
       item.li.classList.replace("is-live", "is-read");
       item.li.querySelector(".chat-row").disabled = true;
       item.li.querySelector(".chat-tag").textContent = "Seen by Bill";
 
-      const { ego, frustration } = chat.effect;
-      if (ego || frustration) {
-        this.state.apply({ ego, frustration });
-        this.pop(`${signed(ego)} Ego`, ego > 0 ? "good" : "bad");
-        this.react(ego > 0 ? "pleased" : "hurt");
-      }
+      const changed = this.applyEffect(effect);
+      if (changed.selfRegard) this.react(changed.selfRegard > 0 ? "pleased" : "hurt");
     }
 
-    markDeleted(chat) {
+    markDeleted(chat, effect) {
       const item = this.items.get(chat.id);
       if (!item) return;
       item.li.classList.replace("is-live", "is-deleted");
       item.li.querySelector(".chat-row").disabled = true;
       item.li.querySelector(".chat-text").textContent = "message deleted by a moderator";
+      this.applyEffect(effect);
     }
 
     onTick({ time, duration }) {
@@ -232,13 +300,26 @@
       }
     }
 
-    pop(text, kind) {
+    // Floating "+2 Self-Regard" text. Several at once are stacked.
+    pop(text, kind, stack = 0) {
       const el = document.createElement("div");
       el.className = `pop pop-${kind}`;
       el.textContent = text;
-      el.style.left = `${38 + Math.random() * 24}%`;
+      el.style.left = `${30 + Math.random() * 30}%`;
+      el.style.marginTop = `${stack * 30}px`;
       this.$("pop-layer").appendChild(el);
       setTimeout(() => el.remove(), 1400);
+    }
+
+    // Big flashing message across the stream for the 220 WARNING / 220.
+    banner(text, level) {
+      const el = document.createElement("div");
+      el.className = `alert-banner alert-${level}`;
+      el.textContent = text;
+      // Stack under any banner that's still showing.
+      el.style.marginTop = `${this.$("pop-layer").querySelectorAll(".alert-banner").length * 46}px`;
+      this.$("pop-layer").appendChild(el);
+      setTimeout(() => el.remove(), 2600);
     }
 
     react(kind) {
@@ -254,27 +335,32 @@
       this.$("clock").textContent = "0:00";
       this.$("progress-fill").style.width = "100%";
 
-      const ego = this.$("result-ego");
-      ego.textContent = signed(r.egoDelta);
-      ego.dataset.tone = r.egoDelta > 0 ? "good" : r.egoDelta < 0 ? "bad" : "flat";
+      const ch = (key) => r.changes[key] || 0;
+      const sr = this.$("result-selfRegard");
+      sr.textContent = signed(ch("selfRegard"));
+      sr.dataset.tone = ch("selfRegard") > 0 ? "good" : ch("selfRegard") < 0 ? "bad" : "flat";
 
+      const c = r.counts;
       this.$("result-verdict").textContent = this.verdict(r);
-      this.$("result-caught").textContent = `${r.negativesCaught} of ${r.negativesTotal}`;
-      this.$("result-missed").textContent = r.negativesMissed;
-      this.$("result-frustration").textContent = signed(r.frustrationDelta);
-      this.$("result-positive").textContent = r.positivesDeleted;
-      this.$("result-neutral").textContent = r.neutralDeleted;
+      this.$("result-caught").textContent = `${c.detractor.deleted} of ${c.detractor.total}`;
+      this.$("result-missed").textContent = c.detractor.read;
+      this.$("result-dents").textContent = c.dent.deleted;
+      this.$("result-neutral").textContent = c.neutral.deleted;
+      this.$("result-rage").textContent = signed(ch("rage"));
+      this.$("result-paranoia").textContent = signed(ch("paranoia"));
       this.$("result-range").textContent =
-        `Perfect moderation: ${signed(r.bestPossibleEgo)} Ego · No moderation: ${signed(r.unmoderatedEgo)} Ego`;
+        `Perfect moderation: ${signed(r.bestPossibleSelfRegard)} Self-Regard · ` +
+        `No moderation: ${signed(r.unmoderatedSelfRegard)} Self-Regard`;
       this.$("results-screen").hidden = false;
       this.$("again-button").focus();
     }
 
     verdict(r) {
-      if (r.egoDelta === r.bestPossibleEgo) return "Flawless. Bill thinks the internet loves him.";
-      if (r.negativesMissed === 0) return "No trolls got through, but you deleted some of his fans.";
-      if (r.negativesMissed <= 2) return "A couple of trolls slipped through. Bill noticed.";
-      return "Chat ate him alive. He's going to take it out on you.";
+      const c = r.counts;
+      if (c.detractor.read === 0 && c.dent.deleted === 0) return "Flawless. Bill thinks the internet loves him.";
+      if (c.detractor.read === 0) return "No Detractors got through, but deleting his Dents made him suspicious.";
+      if (c.detractor.read <= 2) return "A couple of Detractors slipped through. Bill noticed.";
+      return "The Detractors ate him alive. He's going to take it out on you.";
     }
   }
 

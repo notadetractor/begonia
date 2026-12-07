@@ -3,8 +3,13 @@
 // ============================================================
 
 (async function () {
-  const state = new GameState(GAME_CONFIG.startingStats);
+  const state = new GameState(GAME_CONFIG.startingStats, GAME_CONFIG.stats);
   const view = new StreamView(state, GAME_CONFIG, window.ASSET_MANIFEST);
+
+  // For testing: in the browser's console (F12), try
+  //   game.state.apply({ rage: 150 })     to push a stat up
+  //   game.state.apply({ selfRegard: -80 }) to push one down
+  window.game = { state, view };
 
   // Read chat messages, usernames and Bill's lines from the CSV files in data/.
   const chatTypes = Object.keys(GAME_CONFIG.chatMix);

@@ -4,7 +4,7 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
 
 | File | What's in it | Columns |
 |---|---|---|
-| `chat_messages.csv` | The messages chat can send | `type`, `message`, `notes` |
+| `chat_messages.csv` | The messages chat can send | `type`, `message`, `username`, `notes` |
 | `chat_usernames.csv` | Names that chat messages are posted under | `username` |
 | `streamer_script.csv` | Bill's lines, played top to bottom | `line`, `seconds` |
 
@@ -12,10 +12,11 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
 
 **chat_messages.csv**
 - `type` must be exactly one of:
-  - `positive`: praise. Raises Bill's Ego when he reads it. The player should leave these alone.
-  - `neutral`: normal chat noise. No effect.
-  - `negative`: trolling. Lowers Ego and raises Frustration. The player should delete these.
+  - `dent`: a fan. Praise, or at least something that looks like praise. Raises Self-Regard when Bill reads it. Deleting it raises Paranoia.
+  - `neutral`: normal chat. No effect.
+  - `detractor`: a troll. Lowers Self-Regard and raises Rage and Paranoia when Bill reads it. The player should delete these.
 - `message` is the text that appears in chat. Emoji are fine.
+- `username` is optional. Leave it blank and the message gets a random name from `chat_usernames.csv`. Fill it in and the message **always** comes from that chatter. It's still picked at random along with the others, so it shows up in some streams and not others. Use this for a regular's catchphrase, or anything that only makes sense from one person. The name doesn't need to be in `chat_usernames.csv`.
 - `notes` is for you. The game ignores it. Use it for where a message came from, ideas, or anything else.
 
 You can add more columns of your own (for example `source` or `date_saved`). The game only reads the columns it knows.
@@ -29,9 +30,9 @@ You can add more columns of your own (for example `source` or `date_saved`). The
 
 ## How many you need
 
-Each stream uses **10 positive, 12 neutral and 6 negative** messages, picked at random from the file. You can have as many as you like; more means less repetition between streams. If a type has fewer than a stream needs, some messages repeat, and the start screen tells you.
+Each stream uses **10 dent, 12 neutral and 6 detractor** messages, picked at random from the file. You can have as many as you like; more means less repetition between streams. If a type has fewer than a stream needs, some messages repeat, and the start screen tells you.
 
-Those numbers, and how much Ego each type is worth, are in `js/config.js` under `chatMix`.
+Those numbers, and what each type does to Bill's stats, are in `js/config.js` under `chatMix`.
 
 ## Editing the files
 
@@ -41,7 +42,7 @@ Use whichever program you like:
   If you use Save As, choose **CSV UTF-8 (Comma delimited)**. Plain "CSV" can break emoji and accented letters.
 - **Google Sheets**: **File → Import** the file, edit, then **File → Download → Comma-separated values (.csv)**. Save it over the old file in this folder with the same name.
 - **VS Code**: edit it as text. One row per line, cells separated by commas. A cell that contains a comma or a quote mark must be wrapped in quotes, and a quote inside it is written twice:
-  `negative,"Bill, nobody ""likes"" you",`
+  `detractor,"Bill, nobody ""likes"" you",,`
   Spreadsheet programs add these quotes for you.
 
 Keep the first row (the column names) as it is.
@@ -50,11 +51,11 @@ Keep the first row (the column names) as it is.
 
 Run the game (see `../README.md`). The start screen shows what it loaded, for example:
 
-> Loaded 12 positive, 16 neutral, 9 negative messages, 28 usernames, 11 lines.
+> Loaded 14 dent, 16 neutral, 9 detractor messages, 28 usernames, 11 lines.
 
 If something is wrong, a list underneath says which file and which row, for example:
 
-> chat_messages.csv row 39: type "postive" isn't one of positive, neutral, negative.
+> chat_messages.csv row 39: type "detracter" isn't one of dent, neutral, detractor.
 
 The row number matches the row number in Excel or Google Sheets. Bad rows are skipped; everything else still works.
 

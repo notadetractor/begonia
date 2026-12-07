@@ -2,6 +2,12 @@
    stats and chat each sit in a borderless inner window. Stream + stats on the left,
    chat on the right; stacks to one column on phones.
    Window art comes from js/assets.js via the --ui-* variables set in js/ui-skin.js. */
+/* PixelMplus by itouhiro (M+ FONT LICENSE). See assets/fonts/README.md. */
+@font-face { font-family: "PixelMplus10"; src: url("../assets/fonts/PixelMplus10-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PixelMplus10"; src: url("../assets/fonts/PixelMplus10-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "PixelMplus12"; src: url("../assets/fonts/PixelMplus12-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "PixelMplus12"; src: url("../assets/fonts/PixelMplus12-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+
 :root {
   color-scheme: dark;
 
@@ -25,8 +31,16 @@
   --u1: #ffcf96; --u2: #b5e6ff; --u3: #e0c8ff; --u4: #b2f0d2; --u5: #ffc4dc; --u6: #f3ef9e;
 
 
-  --font-pixel: "Pixelify Sans", "Courier New", ui-monospace, monospace;
-  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* PixelMplus (assets/fonts). Pixel fonts are only crisp at whole multiples
+     of their design size, so only these sizes are used:
+     PixelMplus10 at 20px for chat and body text; PixelMplus12 at 12px for
+     small labels, 24px for headings and numbers, 48px for the big result. */
+  --font-pixel: "PixelMplus12", "Courier New", ui-monospace, monospace;
+  --font-body: "PixelMplus10", "Courier New", ui-monospace, monospace;
+  --fs-small: 12px;
+  --fs-body: 20px;
+  --fs-head: 24px;
+  --fs-big: 48px;
 
   --ui-px: 3px; /* replaced at startup by js/ui-skin.js */
 }
@@ -39,8 +53,8 @@ body {
   background: var(--desktop);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--fs-body);
+  line-height: 1.2;
 }
 
 /* ---------- Desktop + main window ---------- */
@@ -78,7 +92,7 @@ body {
 .title-text {
   font-family: var(--font-pixel);
   font-weight: 700;
-  font-size: calc(6 * var(--ui-px));
+  font-size: var(--fs-head);
   line-height: 1;
   color: var(--win-dark);
   white-space: nowrap;
@@ -116,10 +130,10 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   border-image-repeat: stretch;
   background: var(--win-fill);
   background-clip: padding-box;
-  padding: 12px 14px 8px;
+  padding: 8px 14px 6px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   overflow: auto;
 }
 
@@ -154,21 +168,21 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   width: 38px; height: 38px;
   display: grid; place-items: center;
   background: var(--accent); color: var(--win-dark);
-  font-family: var(--font-pixel); font-weight: 700; font-size: 20px;
+  font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head);
   box-shadow: 0 0 0 3px var(--win-dark), 0 0 0 6px var(--win-light);
 }
-.channel-name { font-family: var(--font-pixel); font-weight: 700; font-size: 22px; line-height: 1.1; }
-.channel-sub { color: var(--muted); font-size: 13px; }
-.live-meta { display: flex; align-items: center; gap: 12px; font-family: var(--font-pixel); font-size: 15px; }
+.channel-name { font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); line-height: 1; }
+.channel-sub { color: var(--muted); font-family: var(--font-pixel); font-size: var(--fs-small); }
+.live-meta { display: flex; align-items: center; gap: 12px; font-family: var(--font-pixel); font-size: var(--fs-small); }
 .live-badge {
   padding: 2px 8px;
   background: var(--well); color: var(--muted);
-  font-weight: 700; letter-spacing: 0.08em;
+  font-weight: 700; letter-spacing: 1px;
   box-shadow: 0 0 0 2px var(--win-dark);
 }
 .live-badge.is-live { background: var(--live); color: #fff; animation: pulse 1.6s ease-in-out infinite; }
 .viewers { color: var(--muted); }
-.clock { font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+.clock { font-weight: 700; font-size: var(--fs-head); font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
 
 /* ---------- Main layout ---------- */
 /* The stream window is sized to fit the room art exactly (set by js/stream-scene.js
@@ -184,8 +198,11 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   min-height: 0;
   display: grid;
   grid-template-columns: auto var(--chat-w, 340px);
-  gap: 12px;
+  /* Row 1: stream + chat. Row 2: the stats bar across the whole width. */
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px 12px; /* row gap matches .stage-col's gap (js/stream-scene.js relies on it) */
 }
+.layout > .hud { grid-column: 1 / -1; }
 .stage-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .stage-win { flex: none; display: block; padding-bottom: calc(7 * var(--ui-px)); }
 
@@ -212,8 +229,8 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   background: rgba(16, 22, 44, 0.85);
   box-shadow: 0 0 0 2px var(--win-dark);
   color: var(--ink);
-  font-size: clamp(13px, 1.6vw, 17px);
-  line-height: 1.35;
+  font-size: var(--fs-body);
+  line-height: 1.2;
   text-align: center;
   text-wrap: balance;
 }
@@ -223,7 +240,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .pop {
   position: absolute; top: 30%;
   font-family: var(--font-pixel); font-weight: 700;
-  font-size: clamp(15px, 2vw, 22px);
+  font-size: var(--fs-head);
   padding: 2px 8px;
   box-shadow: 0 0 0 2px var(--win-dark);
   animation: floatUp 1.4s ease-out forwards;
@@ -247,16 +264,16 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 }
 .overlay-card h1 {
   margin: 0; font-family: var(--font-pixel); font-weight: 700;
-  font-size: clamp(22px, 3.2vw, 32px); line-height: 1.05; text-wrap: balance;
+  font-size: var(--fs-head); line-height: 1.1; text-wrap: balance;
 }
 .overlay-card p { margin: 0; }
 .eyebrow {
-  font-family: var(--font-pixel); font-size: 13px; letter-spacing: 0.1em;
+  font-family: var(--font-pixel); font-size: var(--fs-small); letter-spacing: 1px;
   text-transform: uppercase; color: var(--accent);
 }
 .btn {
   margin-top: 4px;
-  font: 700 17px var(--font-pixel);
+  font: 700 var(--fs-head) var(--font-pixel);
   padding: 8px 22px; border: 0;
   background: var(--win-title); color: var(--win-dark);
   box-shadow: inset 0 0 0 3px var(--win-dark), inset 0 -6px 0 0 var(--win-light);
@@ -268,19 +285,19 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 
 .results { max-width: 520px; }
 .result-head { display: flex; align-items: baseline; gap: 10px; }
-.result-ego { font-family: var(--font-pixel); font-weight: 700; font-size: clamp(36px, 5vw, 56px); line-height: 1; }
+.result-ego { font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-big); line-height: 1; }
 .result-ego[data-tone="good"] { color: var(--accent); }
 .result-ego[data-tone="bad"] { color: var(--bad); }
 .result-ego-label { color: var(--muted); }
 .verdict { text-wrap: balance; }
 .result-grid {
   margin: 2px 0; width: 100%;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
 }
 .result-grid div { background: var(--well); padding: 4px 8px; box-shadow: inset 0 0 0 2px var(--win-dark); }
-.result-grid dt { font-size: 12px; color: var(--muted); }
-.result-grid dd { margin: 0; font-family: var(--font-pixel); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
-.result-range { font-size: 12px; color: var(--muted); }
+.result-grid dt { font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); }
+.result-grid dd { margin: 0; font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); font-variant-numeric: tabular-nums; }
+.result-range { font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); }
 
 /* ---------- Progress + HUD ---------- */
 .progress { flex: none; height: 6px; background: var(--win-dark); box-shadow: inset 0 0 0 1px var(--win-dark); }
@@ -289,21 +306,71 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .hud {
   flex: none;
   margin: 0;
-  padding: 4px 6px 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 2px 4px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) repeat(3, minmax(0, 1.25fr));
 }
-.stat { padding: 2px 10px; min-width: 0; }
+.stat { display: flex; align-items: center; gap: 8px; padding: 2px 10px; min-width: 0; }
 .stat + .stat { box-shadow: -2px 0 0 0 var(--win-mid); }
-.stat dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.stat dd {
-  margin: 0; font-family: var(--font-pixel); font-weight: 700; font-size: 20px; line-height: 1.2;
+/* Mood-head icon: the artist's 64x64 head, cropped to the face and drawn
+   at 2x by js/stream-view.js (see statIcons in js/assets.js). */
+.stat-icon {
+  flex: none;
+  background-color: var(--well);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 2px var(--win-dark);
+}
+.stat-body { flex: 1; min-width: 0; }
+.stat-name {
+  font-family: var(--font-pixel); font-size: var(--fs-small); line-height: 1;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stat-value {
+  margin-top: 3px; font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); line-height: 1;
   font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.stat-ego dd { color: var(--accent); }
-.meter { height: 6px; margin-top: 2px; background: var(--win-dark); }
-.meter-fill { height: 100%; width: 0; background: var(--bad-strong); transition: width 0.4s; }
-.stat.bump-up dd { animation: bumpUp 0.6s ease-out; }
-.stat.bump-down dd { animation: bumpDown 0.6s ease-out; }
+.stat-max { font-weight: 400; font-size: var(--fs-small); color: var(--muted); margin-left: 2px; }
+.stat-band { display: flex; align-items: center; gap: 4px; font-family: var(--font-pixel); font-size: var(--fs-small); line-height: 1; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; }
+/* While a warning shows, the 220 tag replaces the band name to save space. */
+.stat-meter:not([data-danger="ok"]) .stat-band > span:first-child { display: none; }
+.stat-flag {
+  display: inline-block; padding: 1px 3px;
+  font-weight: 700; letter-spacing: 0; color: #fff; background: var(--bad-strong);
+}
+.stat-flag:empty { display: none; }
+
+/* 0-220 bars. The tick marks where the 220 WARNING starts. */
+.meter { position: relative; height: 8px; margin-top: 4px; background: var(--win-dark); }
+.meter-fill { height: 100%; width: 0; background: var(--win-title); transition: width 0.4s; }
+.meter-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--bad); }
+.stat-meter[data-stat="selfRegard"] .stat-value { color: var(--accent); }
+.stat-meter[data-stat="selfRegard"] .meter-fill { background: var(--accent); }
+.stat-meter[data-stat="paranoia"] .meter-fill { background: var(--u3); }
+.stat-meter[data-stat="rage"] .meter-fill { background: #ff8a6a; }
+.stat-meter[data-danger="warning"] .stat-value { color: var(--bad); }
+.stat-meter[data-danger="warning"] .meter-fill { background: var(--bad-strong); }
+.stat-meter[data-danger="alert"] { background: var(--bad-strong); }
+.stat-meter[data-danger="alert"] .stat-value,
+.stat-meter[data-danger="alert"] .stat-name,
+.stat-meter[data-danger="alert"] .stat-band,
+.stat-meter[data-danger="alert"] .stat-max { color: #fff; }
+.stat-meter[data-danger="alert"] .meter-fill { background: #fff; }
+.stat-meter[data-danger="alert"] .stat-flag { background: var(--win-dark); animation: blink 0.8s steps(1) infinite; }
+.stat.bump-up .stat-value { animation: bumpUp 0.6s ease-out; }
+.stat.bump-down .stat-value { animation: bumpDown 0.6s ease-out; }
+
+/* "220 WARNING" / "220" banner across the stream */
+.alert-banner {
+  position: absolute; left: 0; right: 0; top: 42%;
+  padding: 6px 12px; text-align: center;
+  font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); letter-spacing: 2px;
+  color: #fff; background: var(--bad-strong);
+  box-shadow: 0 -3px 0 var(--win-dark), 0 3px 0 var(--win-dark);
+  animation: bannerIn 2.6s steps(1) forwards;
+}
+.alert-alert { background: #8a1020; }
 
 /* ---------- Chat ---------- */
 .chat {
@@ -315,9 +382,9 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   padding: 6px 10px 8px;
   box-shadow: 0 2px 0 0 var(--win-mid);
 }
-.chat-title { font-family: var(--font-pixel); font-weight: 700; font-size: 18px; }
+.chat-title { font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); }
 .mod-tag {
-  font-family: var(--font-pixel); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  font-family: var(--font-pixel); font-size: var(--fs-small); font-weight: 700; letter-spacing: 1px;
   text-transform: uppercase; padding: 1px 6px;
   background: var(--good); color: var(--win-dark);
   box-shadow: 0 0 0 2px var(--win-dark);
@@ -332,7 +399,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   display: grid; place-items: center; padding: 20px;
   text-align: center; color: var(--muted);
 }
-.chat-foot { margin: 0; padding: 6px 10px 2px; box-shadow: 0 -2px 0 0 var(--win-mid); font-size: 12px; color: var(--muted); }
+.chat-foot { margin: 0; padding: 6px 10px 2px; box-shadow: 0 -2px 0 0 var(--win-mid); font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); }
 
 .chat-item { position: relative; padding: 0 4px; animation: slideIn 0.2s ease-out; }
 .chat-row {
@@ -345,7 +412,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .chat-user::after { content: ":"; color: var(--muted); }
 .chat-del {
   float: right; margin-left: 8px;
-  font-family: var(--font-pixel); font-size: 12px; font-weight: 700; text-transform: uppercase;
+  font-family: var(--font-pixel); font-size: var(--fs-small); font-weight: 700; text-transform: uppercase;
   color: #fff; background: var(--bad-strong); padding: 0 5px;
   opacity: 0; transition: opacity 0.15s;
 }
@@ -363,7 +430,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 
 .chat-tag {
   position: absolute; right: 12px; top: 7px;
-  font-family: var(--font-pixel); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  font-family: var(--font-pixel); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
 }
 .chat-item.is-read .chat-row { cursor: default; opacity: 0.65; padding-right: 104px; }
 .chat-item.is-deleted .chat-row { cursor: default; }
@@ -379,6 +446,8 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   100% { opacity: 0; transform: translateY(-48px); }
 }
 @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes bannerIn { 0%, 20%, 40% { opacity: 1; } 10%, 30% { opacity: 0.2; } 90% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes bumpUp { 30% { color: var(--good); } }
 @keyframes bumpDown { 30% { color: var(--bad); } }
 
@@ -390,19 +459,28 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 @media (max-width: 860px) {
   .desktop { padding-block: 8px; }
   .os-window { height: 100%; }
-  .layout { grid-template-columns: minmax(0, 1fr); flex: none; }
-  .chat { height: 360px; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; flex: none; }
+  /* On narrow screens: stream, then stats, then chat. */
+  .stage-col { order: 1; }
+  .layout > .hud { order: 2; }
+  .chat { order: 3; height: 360px; }
 }
 @media (max-width: 560px) {
-  .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; }
-  .stat:nth-child(4) { box-shadow: none; }
-  .stat-frustration { grid-column: span 2; }
+  .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+  .stat:nth-child(odd) { box-shadow: none; }
+  .stat-meter[data-stat="rage"] { box-shadow: none; }
+  .stat-meter[data-stat="rage"] { grid-column: span 2; }
   .viewers { display: none; }
-  .overlay-card p:not(.eyebrow) { font-size: 14px; }
+  .overlay-card p:not(.eyebrow) { font-family: var(--font-pixel); font-size: var(--fs-small); }
+  /* Small stream window: keep the start card to the heading, text and button. */
+  .overlay-card .eyebrow, .content-report { display: none; }
+  .stat { padding: 2px 4px; gap: 6px; }
+  .stat-name { letter-spacing: 0; }
+
 }
 
 /* ---------- Content report (start screen) ---------- */
-.content-report { font-size: 12px; color: var(--muted); max-width: 100%; text-align: left; }
+.content-report { font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); max-width: 100%; text-align: left; }
 .content-report p { margin: 0; text-align: center; }
 .report-error { color: var(--bad) !important; font-weight: 700; }
 .report-problems {
