@@ -23,6 +23,13 @@
     </div>
 
     <div class="os-body">
+      <!-- Joke loading screen: Bill on the loading bar. See js/loading-screen.js. -->
+      <div class="loading-screen" id="loading-screen">
+        <p class="loading-caption" style="visibility: hidden">&nbsp;</p>
+        <canvas class="loading-canvas" role="img" aria-label="Bill sitting on a loading bar"></canvas>
+        <p class="loading-percent"></p>
+        <p class="loading-hint">Click or press any key to skip</p>
+      </div>
       <header class="topbar">
         <div class="channel">
           <span class="avatar" aria-hidden="true">B</span>
@@ -157,6 +164,7 @@
 <!-- Chat messages, usernames and Bill's lines live in data/*.csv -->
 <!-- Game code -->
 <script src="js/content-loader.js"></script>
+<script src="js/loading-screen.js"></script>
 <script src="js/game-state.js"></script>
 <script src="js/stream-scene.js"></script>
 <script src="js/ui-skin.js"></script>

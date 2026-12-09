@@ -107,4 +107,5 @@
   }
 
   window.loadContent = loadContent;
+  window.loadTable = loadTable; // also used by js/loading-screen.js
 })();

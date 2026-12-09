@@ -11,6 +11,28 @@
   //   game.state.apply({ selfRegard: -80 }) to push one down
   window.game = { state, view };
 
+  // The joke loading screen plays while everything else loads.
+  // Turn it off with loadingScreen.enabled in js/config.js.
+  const loadingRoot = document.getElementById("loading-screen");
+  const loadingProblems = [];
+  if (GAME_CONFIG.loadingScreen.enabled) {
+    try {
+      const screen = new LoadingScreen(loadingRoot, window.ASSET_MANIFEST.loadingScreen, GAME_CONFIG.loadingScreen, GAME_CONFIG.bill);
+      const script = await loadLoadingScript(
+        GAME_CONFIG.loadingScreen.file,
+        ["swivel", "flipoff", "flipoff1", "front", "threequarter"],
+        Object.keys(window.ASSET_MANIFEST.loadingScreen.heads)
+      );
+      loadingProblems.push(...script.problems);
+      screen.play(script.rows); // not awaited: the game loads underneath
+    } catch (err) {
+      console.warn(err.message);
+      loadingRoot.hidden = true;
+    }
+  } else {
+    loadingRoot.hidden = true;
+  }
+
   // Read chat messages, usernames and Bill's lines from the CSV files in data/.
   const chatTypes = Object.keys(GAME_CONFIG.chatMix);
   let content;
@@ -22,6 +44,8 @@
     view.showContentReport({ error: err.message });
     return;
   }
+
+  content.problems.push(...loadingProblems);
 
   // Not an error, but worth knowing: too few messages means repeats in one stream.
   for (const type of chatTypes) {

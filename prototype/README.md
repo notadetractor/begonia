@@ -23,6 +23,7 @@ If you double-click `index.html` instead, the start screen tells you it can't lo
 | `data/chat_messages.csv` | What chat says, whether each message is from a Dent, a Detractor or neither, and which chatter posts it |
 | `data/chat_usernames.csv` | The names chat messages are posted under |
 | `data/streamer_script.csv` | Everything Bill says during a stream |
+| `data/loading_screen.csv` | The joke loading screen when the page opens |
 | `js/config.js` | All the numbers: stream length, chat timing, what each message does to Bill's stats, starting stats, the 220 warnings |
 | `js/assets.js` | Which art file is used where, and the hoof cursor |
 
@@ -60,6 +61,7 @@ So a perfectly moderated stream gives **+20 Self-Regard**, and an unmoderated on
 | `js/stream-event.js` | The rules of a stream: chat schedule, read timer, deletion, results. No drawing. |
 | `js/stream-view.js` | Draws the stream and reacts to events. No rules. |
 | `js/stream-scene.js` | Draws the room and Bill, and sizes the stream window to fit the room. |
+| `js/loading-screen.js` | The joke loading screen: Bill on the loading bar. |
 | `js/ui-skin.js` | Applies the window art and the hoof cursor. |
 
 **Fonts:** PixelMplus, in `assets/fonts/` with its license. See `assets/fonts/README.md`.

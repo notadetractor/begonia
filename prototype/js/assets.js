@@ -40,6 +40,28 @@ window.ASSET_MANIFEST = {
     },
   },
 
+  // The loading screen: Bill sitting on the loading bar, without his chair.
+  // "heads" are the faces data/loading_screen.csv can ask for in its "head"
+  // column. Each has a front version and, for swiveling, a 3/4 version.
+  loadingScreen: {
+    bodies: {
+      front:        "assets/sprites/dsp_body_front.png",
+      threeQuarter: "assets/sprites/dsp_body_side.png",
+      flipoff1:     "assets/sprites/dsp_body_front_flipoff1.png", // one hand
+      flipoff2:     "assets/sprites/dsp_front_flipoff2.png",       // both hands
+    },
+    heads: {
+      neutral: { front: "assets/sprites/dsp_head_front_neutral.png", threeQuarter: "assets/sprites/dsp_head_34.png" },
+      angry:   { front: "assets/sprites/dsp_head_front_angry.png",   threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+      yelling: { front: "assets/sprites/dsp_head_front_yelling.png", threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+      smug:    { front: "assets/sprites/dsp_head_front_smug.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
+      whiny:   { front: "assets/sprites/dsp_head_front_anxious.png", threeQuarter: "assets/sprites/dsp_head_34_babymouth.png" },
+      raging:  { front: "assets/sprites/dsp_head_front_raging.png",  threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+      joy:     { front: "assets/sprites/dsp_head_front_joy.png",     threeQuarter: "assets/sprites/dsp_head_34.png" },
+      grin:    { front: "assets/sprites/dsp_head_front_grin.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
+    },
+  },
+
   // Mood heads used as icons in the stats strip. Any of the artist's 64x64
   // head sprites works. "crop" is the part of the image shown (the face),
   // in art pixels: [x, y, width, height]. It's drawn at "scale" times size.
