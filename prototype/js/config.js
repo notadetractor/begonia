@@ -85,6 +85,12 @@ window.GAME_CONFIG = {
     },
   },
 
+  // The joke loading screen when the page opens (data/loading_screen.csv).
+  loadingScreen: {
+    enabled: true,          // false = skip straight to the game
+    file: "data/loading_screen.csv",
+  },
+
   // Screen layout. The stream window is sized to fit the room art; the chat
   // panel gets the leftover width, within these limits (in screen pixels).
   layout: {

@@ -7,6 +7,7 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
 | `chat_messages.csv` | The messages chat can send | `type`, `message`, `username`, `notes` |
 | `chat_usernames.csv` | Names that chat messages are posted under | `username` |
 | `streamer_script.csv` | Bill's lines, played top to bottom | `line`, `seconds` |
+| `loading_screen.csv` | The joke loading screen when the page opens | `line`, `seconds`, `pose`, `head`, `bar`, `notes` |
 
 ## What the columns mean
 
@@ -27,6 +28,24 @@ You can add more columns of your own (for example `source` or `date_saved`). The
 **streamer_script.csv**
 - `line` is what Bill says. Lines play in order from top to bottom over the 60-second stream.
 - `seconds` is optional. Leave it blank and the line gets an equal share of the leftover time. Put a number in to keep that line up for exactly that long.
+
+## The loading screen
+
+When the page opens, Bill sits on a loading bar and complains before the game appears. `loading_screen.csv` is its timeline: each row is one moment, played top to bottom.
+
+- `line`: what Bill says. Leave it blank for a moment where he says nothing.
+- `seconds`: how long the moment lasts.
+- `pose`: what his body does:
+  - `swivel`: turns side to side, like on stream (without the chair)
+  - `flipoff`: holds up both middle fingers
+  - `flipoff1`: holds up one middle finger
+  - `front`: sits still, facing you
+  - `threequarter`: sits still, turned to the side
+- `head`: his face: `neutral`, `angry`, `yelling`, `smug`, `whiny`, `raging`, `joy` or `grin`. While he swivels, the matching 3/4 face is used when he's turned. To add more faces, list them in `js/assets.js` under `loadingScreen`.
+- `bar`: where the loading bar should be (0 to 100) by the end of the moment. It slides there over the moment's `seconds`, so a short moment with a big jump makes it shoot ahead. Blank keeps it where it was.
+- `notes`: for you. The game ignores it.
+
+When the last row ends, it fades into the game. Players can click or press any key to skip. To turn it off while you're testing, set `enabled: false` under `loadingScreen` in `js/config.js`.
 
 ## How many you need
 
