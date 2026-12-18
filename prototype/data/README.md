@@ -6,8 +6,9 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
 |---|---|---|
 | `chat_messages.csv` | The messages chat can send | `type`, `message`, `username`, `notes` |
 | `chat_usernames.csv` | Names that chat messages are posted under | `username` |
-| `streamer_script.csv` | Bill's lines, played top to bottom | `line`, `seconds` |
+| `streamer_script.csv` | Bill's lines, played top to bottom | `line`, `seconds`, `notes` |
 | `loading_screen.csv` | The joke loading screen when the page opens | `line`, `seconds`, `pose`, `head`, `bar`, `notes` |
+| `rgb_pokes.csv` | How Bill reacts when you poke him in RGB on his monitor | `region`, `step`, `face`, `emote`, `line`, `rage`, `notes` |
 | `post_stream.csv` | What happens after the stream "ends": Nightbot's roadmap and Bill's meltdown | `after`, `username`, `message`, `rage`, `paranoia`, `bill_line`, `bill_face`, `notes` |
 
 ## What the columns mean
@@ -29,6 +30,7 @@ You can add more columns of your own (for example `source` or `date_saved`). The
 **streamer_script.csv**
 - `line` is what Bill says. Lines play in order from top to bottom over the 60-second stream.
 - `seconds` is optional. Leave it blank and the line gets an equal share of the leftover time. Put a number in to keep that line up for exactly that long.
+- `notes` is for you. The game ignores it.
 
 ## The loading screen
 
@@ -62,6 +64,20 @@ When the 60 seconds are up, Bill thinks he's ended the stream, but he hasn't. Th
 - `notes`: for you. The game ignores it.
 
 After the last row, Bill hits 220: the camera zooms in on his insane face, the whole window glitches, and it fades to black. Then an end card shows ("No, I'm Not a Detractor / Coming 2027") with **Continue**, which opens Bill's monitor. From there, **Go live** starts a new stream. The end card's text, the zoom, and how long the insane face, glitch and fade last are in `js/config.js` under `postStream`. To turn the whole thing off and show the normal results screen instead, set `enabled: false` there.
+
+## RGB: poking Bill
+
+On Bill's monitor, the **RGB** icon opens a broadcaster preview of him. Clicking a part of him plays that part's next reaction from `rgb_pokes.csv`:
+
+- `region`: which part: `hair`, `face`, `arms`, `belly` or `legs`.
+- `step`: the order for that part: 1 for the first poke, 2 for the second, and so on. Once he reaches the last step, it repeats.
+- `face`: his face for that reaction (`neutral`, `angry`, `yelling`, `smug`, `whiny`, `raging`, `joy` or `grin`).
+- `emote`: a little symbol that floats over his head: `heart`, `music`, `sweat`, `anger`, `exclaim` or `question`. Optional.
+- `line`: what he says. Optional.
+- `rage`: Rage added each time (shown live in the Task Manager).
+- `notes`: for you. The game ignores it.
+
+So each part can start out friendly and get angrier. After enough pokes in a row (`angerAfterPokes` in `js/config.js` under `rgb`), he's at his angriest step whatever you touch. Leave him alone for a few seconds and he calms down, one step at a time.
 
 ## How many you need
 

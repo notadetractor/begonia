@@ -117,14 +117,35 @@ window.GAME_CONFIG = {
     day: 1,
     // Stream types listed in the Stream window. locked: true shows "???".
     streamTypes: [
-      { kind: "Just Chatting 1", title: "Answering Chat (Badly)" },
-      { kind: "Let's Play 1",    title: "This Game Is Broken" },
+      { kind: "Q&A 1",          title: "No, I Do Not Have a Garden" },
+      { kind: "Let's Play 1",   title: "I Didn't Tell It to Do That" },
       { locked: true },
       { locked: true },
       { locked: true },
       { locked: true },
     ],
-    messagesEmpty: "No new messages.",
+    comingSoonText: "Coming soon.",
+    // Where each window starts, in pixels on the 960x686 desktop.
+    windows: {
+      webcam:  { x: 120, y: 14,  w: 500, h: 312 },
+      taskmgr: { x: 636, y: 14,  w: 310, h: 450 },
+      stream:  { x: 120, y: 340, w: 500, h: 312 },
+      rgb:     { x: 240, y: 70,  w: 560, h: 460 },
+    },
+  },
+
+  // RGB on the monitor: poking and petting Bill (data/rgb_pokes.csv).
+  rgb: {
+    file: "data/rgb_pokes.csv",
+    angerAfterPokes: 14,   // after this many pokes in a row he's angry wherever you poke
+    calmAfterSeconds: 4,   // leave him alone this long and he starts to calm down
+    lineSeconds: 2.2,      // how long his lines stay up
+    // The panels under the preview. Just for show.
+    panels: [
+      ["Scenes", ["Bill's Room", "BRB (never used)"]],
+      ["Sources", ["Bill", "Desk", "Mic"]],
+      ["Audio", ["Mic ▮▮▮▮▮▯▯", "Desktop ▮▮▯▯▯▯▯"]],
+    ],
   },
 
   // Screen layout. The stream window is sized to fit the room art; the chat

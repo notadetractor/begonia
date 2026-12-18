@@ -72,19 +72,24 @@ window.ASSET_MANIFEST = {
     heads: BILL_FACES,
   },
 
-  // Bill's monitor (the desktop). Icons are the artist's trinkets, shown
-  // at 3x. Labels are placeholders: rename them freely.
+  // Bill's monitor (the desktop). Icons are shown at up to 3x. The RGB,
+  // Hang Out, Xitter and Email icons are placeholders drawn for the
+  // prototype (assets/ui/icons/icon_*.png); the rest are the artist's
+  // trinkets. Labels can be renamed freely.
   monitor: {
     iconScale: 3,
+    // "opens" names the window an icon opens: stream, rgb, webcam or taskmgr.
+    // Icons without one open a "Coming soon" window for now.
     icons: [
-      { file: "assets/ui/icons/trinket_youtube.png",   label: "Stream" },
-      { file: "assets/ui/icons/trinket_crown.png",     label: "Fans" },
-      { file: "assets/ui/icons/trinket_ghost.png",     label: "Lurkers" },
-      { file: "assets/ui/icons/trinket_rambo.png",     label: "Hall of Fame" },
-      { file: "assets/ui/icons/trinket_cologne1.png",  label: "Cologne" },
-      { file: "assets/ui/icons/trinket_cologne2.png",  label: "Cologne (2)" },
-      { file: "assets/ui/icons/trinket_cologne3.png",  label: "Cologne (3)" },
-      { file: "assets/ui/icons/trinket_cologne4.png",  label: "Cologne FINAL" },
+      { file: "assets/ui/icons/trinket_youtube.png",  label: "Stream",       opens: "stream" },
+      { file: "assets/ui/icons/icon_rgb.png",         label: "RGB",          opens: "rgb" },
+      { file: "assets/ui/icons/icon_hangout.png",     label: "Hang Out" },
+      { file: "assets/ui/icons/trinket_cologne1.png", label: "Trinkets" },
+      { file: "assets/ui/icons/icon_xitter.png",      label: "Xitter" },
+      { file: "assets/ui/icons/trinket_ghost.png",    label: "Usurp" },
+      { file: "assets/ui/icons/icon_email.png",       label: "Email" },
+      { file: "assets/ui/icons/trinket_crown.png",    label: "Fans" },
+      { file: "assets/ui/icons/trinket_rambo.png",    label: "Hall of Fame" },
     ],
   },
 

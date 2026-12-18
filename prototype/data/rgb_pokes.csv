@@ -1,0 +1,22 @@
+﻿region,step,face,emote,line,rage,notes
+hair,1,joy,heart,"Heh. Okay, that's nice.",0,Head pats: he likes it at first.
+hair,2,joy,heart,...Yeah. Keep going.,0,
+hair,3,grin,music,,0,
+hair,4,whiny,sweat,Watch the hairline.,3,
+hair,5,angry,anger,Stop touching my hair!,6,
+hair,6,raging,anger,I SAID STOP.,10,Last step: repeats from here on
+face,1,neutral,exclaim,Hey!,2,Poking his face annoys him fast
+face,2,angry,anger,I'm not a children's entertainer.,5,your notes
+face,3,yelling,anger,QUIT IT.,8,
+belly,1,grin,music,"Heh, stop.",0,Ticklish at first
+belly,2,smug,,"I can do a pushup, you know.",0,your notes (Q&A)
+belly,3,whiny,sweat,"Seriously, stop.",3,
+belly,4,angry,anger,I'm not a drum!,6,
+belly,5,raging,anger,MODS!,10,
+arms,1,neutral,question,What?,1,
+arms,2,smug,,I can open any jar.,2,your notes
+arms,3,angry,anger,Hands off.,6,
+arms,4,yelling,anger,DON'T TOUCH ME.,9,
+legs,1,whiny,sweat,Ow! My gout!,3,Feet: the gout
+legs,2,yelling,anger,MY GOUT!!,8,
+legs,3,raging,anger,You're banned.,10,

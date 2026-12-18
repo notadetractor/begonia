@@ -246,8 +246,7 @@
           <span class="chat-user"></span><span class="chat-text"></span>
           <span class="chat-del" aria-hidden="true">Delete</span>
         </button>
-        <span class="chat-timer" aria-hidden="true"><span></span></span>
-        <span class="chat-tag" aria-hidden="true"></span>`;
+        <span class="chat-timer" aria-hidden="true"><span></span></span>`;
       li.querySelector(".chat-row").setAttribute("aria-label", `Delete message from ${chat.user}`);
       const user = li.querySelector(".chat-user");
       user.textContent = chat.user;
@@ -275,7 +274,6 @@
       if (!item) return;
       item.li.classList.replace("is-live", "is-read");
       item.li.querySelector(".chat-row").disabled = true;
-      item.li.querySelector(".chat-tag").textContent = "Seen by Bill";
 
       const changed = this.applyEffect(effect);
       if (changed.selfRegard) this.react(changed.selfRegard > 0 ? "pleased" : "hurt");
