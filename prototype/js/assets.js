@@ -96,6 +96,10 @@ window.ASSET_MANIFEST = {
   // Mood heads used as icons in the stats strip. Any of the artist's 64x64
   // head sprites works. "crop" is the part of the image shown (the face),
   // in art pixels: [x, y, width, height]. It's drawn at "scale" times size.
+  // The channel picture next to "GoutSydeBill" at the top.
+  // crop = [x, y, width, height] of the head art to show; box = the square's size in pixels.
+  avatar: { file: "assets/sprites/dsp_head_34_babymouth.png", crop: [20, 9, 24, 26], scale: 2, box: 52 },
+
   statIcons: {
     crop: [20, 4, 24, 33],
     scale: 2,
@@ -126,7 +130,7 @@ window.ASSET_MANIFEST = {
     // The hoof cursor. "hotspot" is the pixel that does the clicking,
     // counted from the image's top-left corner (x across, y down).
     cursor: {
-      scale: 1, // 1 = the art's own 32x32 size; 2 = twice as big
+      scale: "ui", // "ui" = same size as the rest of the UI (3x, or 2x on small screens); or a number: 1 = the art's own 32x32 size
       normal:  { file: "assets/ui/piggycursorC1.png", hotspot: [2, 6] },
       pressed: { file: "assets/ui/piggycursorC2.png", hotspot: [1, 13] }, // while the mouse button is held
     },

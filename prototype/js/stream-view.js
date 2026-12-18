@@ -81,6 +81,7 @@
         chat: q(".chat"),
       };
       this.setupIcons(assets.statIcons);
+      this.setupAvatar(assets.avatar);
       this.rig = new StreamScene(this.$("bill-canvas"), this.$("stage"), assets.bill, assets.scene, this.cfg.bill, layout, this.cfg.layout);
     }
 
@@ -99,6 +100,22 @@
         el.style.backgroundSize = `${64 * k}px ${64 * k}px`;
         el.style.backgroundPosition = `${-x * k}px ${-y * k}px`;
       }
+    }
+
+    // The channel picture: Bill's grin, cropped and fitted inside the square.
+    setupAvatar(def) {
+      const el = this.$("avatar");
+      if (!el || !def) return;
+      const [x, y, w, h] = def.crop;
+      el.textContent = "";
+      el.style.backgroundImage = `url("${def.file}")`;
+      el.style.backgroundRepeat = "no-repeat";
+      el.style.backgroundSize = `${64 * def.scale}px ${64 * def.scale}px`;
+      // Center the cropped face in the square.
+      const box = def.box || 38;
+      el.style.width = el.style.height = `${box}px`;
+      el.style.backgroundPosition = `${Math.round((box - w * def.scale) / 2 - x * def.scale)}px ${Math.round((box - h * def.scale) / 2 - y * def.scale)}px`;
+      el.style.imageRendering = "pixelated";
     }
 
     // Puts a tick on each bar where the 220 WARNING starts.

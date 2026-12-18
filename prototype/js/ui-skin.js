@@ -36,11 +36,15 @@
       const small = window.innerWidth < 700 || window.innerHeight < 560;
       const scale = small ? Math.max(1, ui.pixelScale - 1) : ui.pixelScale;
       root.setProperty("--ui-px", `${scale}px`);
+      // The cursor grows with the rest of the UI (unless cursor.scale is a number).
+      if (ui.cursor) {
+        const s = ui.cursor.scale === "ui" || !ui.cursor.scale ? scale : ui.cursor.scale;
+        if (s !== cursorScale) { cursorScale = s; applyCursor(ui.cursor, s); }
+      }
     };
+    let cursorScale = 0;
     setScale();
     window.addEventListener("resize", setScale);
-
-    if (ui.cursor) applyCursor(ui.cursor);
   }
 
   // ---------- Hoof cursor ----------
@@ -69,6 +73,9 @@
     const img = await loadImage(def.file);
     const [hx, hy] = def.hotspot.map((n) => Math.round(n * scale));
     const one = enlarge(img, scale);
+    // Browsers ignore cursors bigger than 128 pixels, so the extra-sharp
+    // version for high-res screens is only added when it fits.
+    if (img.width * scale * 2 > 128) return `cursor: url("${one}") ${hx} ${hy}, auto;`;
     const two = enlarge(img, scale * 2);
     // The first value works everywhere; the second (sharper on high-res
     // screens) replaces it in browsers that support it.
@@ -77,18 +84,24 @@
       `cursor: -webkit-image-set(url("${one}") 1x, url("${two}") 2x) ${hx} ${hy}, auto;`;
   }
 
-  async function applyCursor(cursor) {
+  let cursorStyle = null;
+  let cursorListening = false;
+  async function applyCursor(cursor, scale) {
     try {
-      const scale = cursor.scale || 1;
       const normal = await cursorRule(cursor.normal, scale);
       const pressed = cursor.pressed ? await cursorRule(cursor.pressed, scale) : normal;
-      const style = document.createElement("style");
+      if (!cursorStyle) {
+        cursorStyle = document.createElement("style");
+        document.head.appendChild(cursorStyle);
+      }
+      const style = cursorStyle;
       style.textContent =
         `html { ${normal} }\n` +
         `html.hoof-down { ${pressed} }\n` +
         // Buttons and chat rows normally show a hand; use the hoof everywhere.
         `html *, html *::before, html *::after { cursor: inherit !important; }`;
-      document.head.appendChild(style);
+      if (cursorListening) return;
+      cursorListening = true;
 
       const root = document.documentElement;
       const down = () => root.classList.add("hoof-down");

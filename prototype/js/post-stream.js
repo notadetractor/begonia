@@ -59,6 +59,7 @@
     }
 
     async run(rows) {
+      PostStream.runCount = (PostStream.runCount || 0) + 1;
       const max = this.state.statConfig.max;
       const view = this.view;
       view.startOvertime();
@@ -78,7 +79,10 @@
             ? this.usernames[Math.floor(Math.random() * this.usernames.length)]
             : row.username;
           const isBot = this.cfg.botNames.some((b) => b.toLowerCase() === user.toLowerCase());
-          view.addAfterChat(user, row.message, isBot);
+          // "first | second": the options take turns, one per after-stream.
+          const options = row.message.split("|").map((t) => t.trim()).filter(Boolean);
+          const message = options[(PostStream.runCount - 1) % options.length] || row.message;
+          view.addAfterChat(user, message, isBot);
         }
 
         const effect = {};

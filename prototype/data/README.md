@@ -57,6 +57,7 @@ When the 60 seconds are up, Bill thinks he's ended the stream, but he hasn't. Th
 - `after`: seconds to wait after the previous row.
 - `username`: who posts the message. `Nightbot` (or any name listed under `botNames` in `js/config.js`) is shown as a bot, green with a BOT tag. `random` picks a random name from `chat_usernames.csv`. Any other name is used as written.
 - `message`: the chat message. Leave it blank for a row where only Bill does something.
+  To have a message take turns between versions, separate them with `|`, like `bugged nightbot mechanics | nightbot glitched`. The first after-stream uses the first version, the next one the second, and so on.
 - `rage`: how much this message gets to him. **It's a share, not a fixed amount**: however much Rage Bill has when the stream ends, the climb to 220 is split between the messages by their shares, so the last one always lands on exactly 220. A message with `rage` 6 makes him twice as mad as one with 3. Leave it blank or 0 for messages that don't bother him.
 - `paranoia`: adds this much Paranoia when the message appears (a fixed amount).
 - `bill_line`: what Bill says out loud, shown as a caption. Optional.
