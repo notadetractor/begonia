@@ -110,6 +110,26 @@ window.GAME_CONFIG = {
     },
   },
 
+  // Music while Bill is live. It fades in when the stream starts and fades out
+  // when it ends. Put the file in assets/audio/ as .mp3 or .ogg (not .wav:
+  // .wav files go to Git LFS and wouldn't load on GitHub Pages).
+  // If the file is missing, the game just plays without music.
+  music: {
+    enabled: true,
+    file: "assets/audio/stream_music.mp3",
+    volume: 0.4,            // 0 to 1
+    fadeInSeconds: 2.5,
+    fadeOutSeconds: 3,
+  },
+
+  // The small print at the bottom of the page. Each line is its own line.
+  // Links: write [text](https://address).
+  credits: [
+    "Music: Sometimes Cats Just Barf (Instrumental) by [The Misery Merchant](https://www.youtube.com/watch?v=CA467zI9SE0), used with permission.",
+    "No, I'm Not a Detractor is a fan-made parody. GoutSydeBill is a fictional character.",
+    "Copyright 2026 Snaga. All rights reserved. Art, writing and code may not be reused without permission.",
+  ],
+
   // Bill's monitor: the desktop after "Continue" on the end card.
   // For now only "Go live" does anything; everything else is for show.
   // Icons (art and labels) are in js/assets.js under monitor.

@@ -150,7 +150,7 @@
             else tile.append(el("span", "mon-stream-kind", t.kind), el("span", "mon-stream-title", t.title));
             list.appendChild(tile);
           }
-          const go = el("button", "btn mon-golive", "Go live");
+          const go = el("button", "btn mon-golive", "GO LIVE");
           go.type = "button";
           go.addEventListener("click", () => this.onGoLive && this.onGoLive());
           body.append(list, go);
