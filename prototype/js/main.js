@@ -9,7 +9,9 @@
   // For testing: in the browser's console (F12), try
   //   game.state.apply({ rage: 150 })     to push a stat up
   //   game.state.apply({ selfRegard: -80 }) to push one down
-  window.game = { state, view };
+  const music = new StreamMusic(GAME_CONFIG.music, document.getElementById("music-button"));
+  renderCredits(document.getElementById("site-footer"), GAME_CONFIG.credits);
+  window.game = { state, view, music };
 
   // The joke loading screen plays while everything else loads.
   // Turn it off with loadingScreen.enabled in js/config.js.
@@ -80,6 +82,7 @@
       script: content.script,
       chatPool: content.chatPool,
       onEvent: (type, data) => {
+        if (type === "end") music.stop();
         // When the stream ends, play the after-stream instead of the results.
         if (type === "end" && postRows) return startAfterStream();
         view.handle(type, data);
@@ -87,6 +90,7 @@
     });
     view.reset();
     stream.start();
+    music.start();
     lastFrame = performance.now();
     requestAnimationFrame(loop);
   }

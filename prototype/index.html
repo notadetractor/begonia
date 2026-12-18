@@ -56,6 +56,7 @@
           </div>
         </div>
         <div class="live-meta">
+          <button class="music-btn" id="music-button" type="button" aria-pressed="true" title="Turn the stream music on or off">MUSIC ON</button>
           <span class="live-badge" id="live-badge">OFFLINE</span>
           <span class="viewers" id="viewers">0 followers</span>
           <span class="clock" id="clock">1:00</span>
@@ -79,8 +80,8 @@
                 <div class="win overlay-card">
                   <p class="eyebrow">Your job: moderator</p>
                   <h1>Protect Bill from his Detractors</h1>
-                  <p>Bill goes live for 60 seconds. Delete the Detractors before he reads them. Leave his Dents alone: he needs the praise, and seeing them deleted makes him paranoid.</p>
-                  <button class="btn" id="start-button" type="button">Go live</button>
+                  <p>Bill is about to go live. His usual moderators have been MIA, so he made you a mod last minute. Try not to remove MEANINGFUL messages, just fend off the trolls and don't let him get paranoid.</p>
+                  <button class="btn" id="start-button" type="button">GO LIVE</button>
                   <div class="content-report" id="content-report" aria-live="polite"></div>
                 </div>
               </div>
@@ -175,6 +176,9 @@
   </div>
 </div>
 
+<!-- Credits and rights. The text comes from js/config.js (credits). -->
+<footer class="site-footer" id="site-footer"></footer>
+
 <!-- Data and settings: edit these freely -->
 <script src="js/config.js"></script>
 <script src="js/assets.js"></script>
@@ -192,6 +196,7 @@
 <script src="js/ui-skin.js"></script>
 <script src="js/stream-event.js"></script>
 <script src="js/stream-view.js"></script>
+<script src="js/music.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

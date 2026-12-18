@@ -114,7 +114,7 @@
     setStartEnabled(on, label) {
       const btn = this.$("start-button");
       btn.disabled = !on;
-      btn.textContent = on ? "Go live" : label || "Go live";
+      btn.textContent = on ? "GO LIVE" : label || "GO LIVE";
     }
 
     // Shows what was loaded from data/*.csv, and any problems found.
@@ -135,7 +135,8 @@
       }
       const c = report.counts;
       const types = Object.keys(this.cfg.chatMix).map((t) => `${c[t]} ${t}`).join(", ");
-      add("p", `Loaded ${types} messages, ${c.usernames} usernames, ${c.lines} lines.`);
+      // The counts are for you, in the console (F12). Players only see problems.
+      console.info(`Loaded ${types} messages, ${c.usernames} usernames, ${c.lines} lines.`);
       if (report.problems.length) {
         const list = add("ul", "", "report-problems");
         for (const problem of report.problems) {
