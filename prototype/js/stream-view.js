@@ -48,6 +48,7 @@
       this.applyAssets(assets || {});
       this.$("start-button").addEventListener("click", () => this.onStart && this.onStart());
       this.$("again-button").addEventListener("click", () => this.onStart && this.onStart());
+      this.$("end-again").addEventListener("click", () => this.onPlayAgain && this.onPlayAgain());
       this.chatList.addEventListener("click", (e) => {
         const row = e.target.closest(".chat-row");
         if (row && this.onDelete) this.onDelete(Number(row.dataset.id));
@@ -317,13 +318,123 @@
       el.className = `alert-banner alert-${level}`;
       el.textContent = text;
       // Stack under any banner that's still showing.
-      el.style.marginTop = `${this.$("pop-layer").querySelectorAll(".alert-banner").length * 46}px`;
+      el.style.marginBottom = `${this.$("pop-layer").querySelectorAll(".alert-banner").length * 46}px`;
       this.$("pop-layer").appendChild(el);
       setTimeout(() => el.remove(), 2600);
     }
 
     react(kind) {
       this.rig.react(kind);
+    }
+
+    // ---------- After-stream (js/post-stream.js) ----------
+
+    // Bill thinks the stream is over, but the LIVE badge stays on and the
+    // clock counts up in red.
+    startOvertime() {
+      this.$("live-badge").textContent = "LIVE";
+      this.$("live-badge").classList.add("is-live");
+      const clock = this.$("clock");
+      clock.classList.add("is-overtime");
+      const start = performance.now();
+      clearInterval(this.overtimeTimer);
+      const tick = () => {
+        const s = Math.floor((performance.now() - start) / 1000);
+        clock.textContent = `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      };
+      tick();
+      this.overtimeTimer = setInterval(tick, 250);
+    }
+
+    // A chat message after the stream: can't be deleted. Bots get a BOT tag.
+    addAfterChat(user, text, isBot) {
+      this.$("chat-empty").hidden = true;
+      const li = document.createElement("li");
+      li.className = `chat-item is-after${isBot ? " is-bot" : ""}`;
+      li.innerHTML = `<div class="chat-row"><span class="chat-bot-tag" aria-hidden="true">BOT</span><span class="chat-user"></span><span class="chat-text"></span></div>`;
+      if (!isBot) li.querySelector(".chat-bot-tag").remove();
+      const userEl = li.querySelector(".chat-user");
+      userEl.textContent = user;
+      if (!isBot) userEl.style.color = colorFor(user);
+      li.querySelector(".chat-text").textContent = text;
+      this.chatList.appendChild(li);
+      this.chatList.scrollTop = this.chatList.scrollHeight;
+    }
+
+    stopTalking() {
+      clearTimeout(this.talkTimer);
+      this.rig.setTalking(false);
+    }
+
+    startGlitch() {
+      this.$("game-window").classList.add("is-glitching");
+      this.$("glitch-layer").hidden = false;
+      const canvas = this.$("glitch-static");
+      const ctx = canvas.getContext("2d");
+      const img = ctx.createImageData(canvas.width, canvas.height);
+      // Static: random grey pixels, redrawn every frame.
+      const draw = () => {
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = Math.random() * 255;
+          img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+          img.data[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        this.staticFrame = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    setGlitchStrength(t) {
+      this.$("glitch-layer").style.setProperty("--glitch", t.toFixed(2));
+    }
+
+    stopGlitch() {
+      cancelAnimationFrame(this.staticFrame);
+      this.$("game-window").classList.remove("is-glitching");
+      this.$("glitch-layer").hidden = true;
+    }
+
+    fadeToBlack(seconds) {
+      const fade = this.$("fade-black");
+      fade.hidden = false;
+      fade.style.transitionDuration = `${seconds}s`;
+      void fade.offsetWidth;
+      fade.classList.add("is-black");
+      return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    }
+
+    // The black end card: title, lines and button text from js/config.js.
+    showEndCard() {
+      clearInterval(this.overtimeTimer);
+      this.$("clock").classList.remove("is-overtime");
+      this.$("live-badge").textContent = "OFFLINE";
+      this.$("live-badge").classList.remove("is-live");
+      const card = this.cfg.postStream.endCard;
+      this.$("end-title").textContent = card.title;
+      const lines = this.$("end-lines");
+      lines.replaceChildren(...card.lines.map((text) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        return p;
+      }));
+      this.$("end-card").hidden = false;
+      this.$("end-again").textContent = card.button || "Continue";
+      this.$("end-again").focus();
+    }
+
+    hideAfterStream() {
+      clearInterval(this.overtimeTimer);
+      this.stopGlitch();
+      this.$("clock").classList.remove("is-overtime");
+      this.$("end-card").hidden = true;
+      const fade = this.$("fade-black");
+      fade.classList.remove("is-black");
+      fade.hidden = true;
+      this.rig.setInsane(false);
+      this.rig.setFace(null);
+      this.rig.setGlitch(0);
+      this.rig.zoomTo(1, 0);
     }
 
     showResults(r) {

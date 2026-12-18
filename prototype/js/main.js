@@ -47,6 +47,18 @@
 
   content.problems.push(...loadingProblems);
 
+  // The after-stream: Nightbot's roadmap, the 220 meltdown and the glitch.
+  let postRows = null;
+  if (GAME_CONFIG.postStream.enabled) {
+    try {
+      const post = await loadPostStream(GAME_CONFIG.postStream.file, Object.keys(window.ASSET_MANIFEST.bill.faces));
+      postRows = post.rows;
+      content.problems.push(...post.problems);
+    } catch (err) {
+      content.problems.push(err.message);
+    }
+  }
+
   // Not an error, but worth knowing: too few messages means repeats in one stream.
   for (const type of chatTypes) {
     const need = GAME_CONFIG.chatMix[type].count;
@@ -67,7 +79,11 @@
       config: GAME_CONFIG,
       script: content.script,
       chatPool: content.chatPool,
-      onEvent: (type, data) => view.handle(type, data),
+      onEvent: (type, data) => {
+        // When the stream ends, play the after-stream instead of the results.
+        if (type === "end" && postRows) return startAfterStream();
+        view.handle(type, data);
+      },
     });
     view.reset();
     stream.start();
@@ -82,6 +98,36 @@
     stream.update(dt);
     if (stream.running) requestAnimationFrame(loop);
   }
+
+  function startAfterStream() {
+    const post = new PostStream({
+      config: GAME_CONFIG.postStream,
+      state,
+      view,
+      scene: view.rig,
+      usernames: content.chatPool.usernames,
+    });
+    post.run(postRows);
+  }
+
+  // "Continue" on the end card: fresh stats, then Bill's monitor.
+  // "Go live" on the monitor starts a new stream.
+  const monitor = new Monitor(document.getElementById("monitor"), {
+    config: GAME_CONFIG.monitor,
+    assets: window.ASSET_MANIFEST,
+    state,
+  });
+  view.onPlayAgain = async () => {
+    view.hideAfterStream();
+    state.apply(Object.fromEntries(
+      Object.entries(GAME_CONFIG.startingStats).map(([k, v]) => [k, v - state.stats[k]])
+    ));
+    await monitor.show();
+  };
+  monitor.onGoLive = () => {
+    monitor.hide();
+    startStream();
+  };
 
   view.onStart = startStream;
   view.onDelete = (id) => stream && stream.deleteChat(id);
