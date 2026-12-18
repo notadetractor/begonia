@@ -24,6 +24,7 @@ If you double-click `index.html` instead, the start screen tells you it can't lo
 | `data/chat_usernames.csv` | The names chat messages are posted under |
 | `data/streamer_script.csv` | Everything Bill says during a stream |
 | `data/loading_screen.csv` | The joke loading screen when the page opens |
+| `data/post_stream.csv` | After the stream "ends": Nightbot's roadmap messages and Bill's meltdown |
 | `js/config.js` | All the numbers: stream length, chat timing, what each message does to Bill's stats, starting stats, the 220 warnings |
 | `js/assets.js` | Which art file is used where, and the hoof cursor |
 
@@ -61,6 +62,8 @@ So a perfectly moderated stream gives **+20 Self-Regard**, and an unmoderated on
 | `js/stream-event.js` | The rules of a stream: chat schedule, read timer, deletion, results. No drawing. |
 | `js/stream-view.js` | Draws the stream and reacts to events. No rules. |
 | `js/stream-scene.js` | Draws the room and Bill, and sizes the stream window to fit the room. |
+| `js/monitor.js` | Bill's monitor: the NSO-style desktop after the end card. Only Go live works for now. |
+| `js/post-stream.js` | The after-stream: Nightbot keeps posting until Bill hits 220, then the glitch and the end card. |
 | `js/loading-screen.js` | The joke loading screen: Bill on the loading bar. |
 | `js/ui-skin.js` | Applies the window art and the hoof cursor. |
 
@@ -75,5 +78,6 @@ Files in `assets/` keep the artist's names, and their originals are in `../art-s
 - **Bill:** stacked 64×64 layers: chair, then body, then head. Poses are `front`, `threeQuarter` (the artist's `side`/`34` files) and `profile`. While Bill talks, he swivels front → 3/4 → front → mirrored 3/4. Speed and order are in `js/config.js` under `bill`.
 - **Window frame:** `assets/ui/titlebar_*.png` and `window_*.png` are cut from the artist's `window_1.png`. Their border sizes are in `js/assets.js` under `ui`.
 - **Stat icons:** each stat in the bar along the bottom has one of Bill's mood heads: joy (Followers), grin (Money), smug (Self-Regard), anxious (Paranoia), raging (Rage). They're the artist's 64×64 head sprites, cropped to the face and drawn at 2×. To change one, point it at a different head file in `js/assets.js` under `statIcons`.
+- **Bill's monitor:** desktop icons are the artist's trinkets (`assets/ui/icons/`), listed with their labels in `js/assets.js` under `monitor`. Stream types, the day and the Messages text are in `js/config.js` under `monitor`. The side panels are the edges of Bill's room.
 - **Hoof cursor:** `piggycursorC1.png` normally, `piggycursorC2.png` while the mouse button is held. `hotspot` sets the exact pixel that clicks, and `scale` makes it bigger.
 - Pixel art is always scaled by whole numbers (2×, 3×) when there's room, so pixels stay sharp.

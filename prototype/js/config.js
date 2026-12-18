@@ -91,6 +91,42 @@ window.GAME_CONFIG = {
     file: "data/loading_screen.csv",
   },
 
+  // After the stream "ends": Nightbot keeps posting until Bill hits 220,
+  // the screen glitches and fades to black (data/post_stream.csv).
+  postStream: {
+    enabled: true,            // false = show the normal results screen instead
+    file: "data/post_stream.csv",
+    botNames: ["Nightbot"],   // usernames shown as bots (BOT tag, green)
+    zoom: 3,                  // at 220 the camera zooms this much onto his face
+    zoomSeconds: 0.5,         // how fast it zooms
+    insaneSeconds: 1.8,       // how long his insane face shows before the glitch
+    glitchSeconds: 3.5,       // how long the glitch builds up
+    fadeSeconds: 1.5,         // fade to black
+    // The end card on black. The first line is shown bigger.
+    endCard: {
+      title: "No, I'm Not a Detractor",
+      lines: ["Coming 2027"],
+      button: "Continue",     // goes to Bill's monitor
+    },
+  },
+
+  // Bill's monitor: the desktop after "Continue" on the end card.
+  // For now only "Go live" does anything; everything else is for show.
+  // Icons (art and labels) are in js/assets.js under monitor.
+  monitor: {
+    day: 1,
+    // Stream types listed in the Stream window. locked: true shows "???".
+    streamTypes: [
+      { kind: "Just Chatting 1", title: "Answering Chat (Badly)" },
+      { kind: "Let's Play 1",    title: "This Game Is Broken" },
+      { locked: true },
+      { locked: true },
+      { locked: true },
+      { locked: true },
+    ],
+    messagesEmpty: "No new messages.",
+  },
+
   // Screen layout. The stream window is sized to fit the room art; the chat
   // panel gets the leftover width, within these limits (in screen pixels).
   layout: {

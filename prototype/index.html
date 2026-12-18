@@ -10,6 +10,11 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- Bill's monitor (js/monitor.js): shown after "Continue" on the end card. -->
+<div class="monitor" id="monitor" hidden>
+  <div class="mon-stage"></div>
+</div>
+
 <div class="desktop">
   <!-- The whole game lives in one OS-style window. Its art comes from js/assets.js (ui). -->
   <div class="os-window" id="game-window">
@@ -23,6 +28,18 @@
     </div>
 
     <div class="os-body">
+      <!-- After-stream ending (js/post-stream.js): glitch effects, fade, end card. -->
+      <div class="glitch-layer" id="glitch-layer" hidden aria-hidden="true">
+        <canvas class="glitch-static" id="glitch-static" width="160" height="90"></canvas>
+        <div class="glitch-scanlines"></div>
+      </div>
+      <div class="fade-black" id="fade-black" hidden></div>
+      <div class="end-card" id="end-card" hidden>
+        <h2 class="end-title" id="end-title"></h2>
+        <div class="end-lines" id="end-lines"></div>
+        <button class="btn" id="end-again" type="button">Continue</button>
+      </div>
+
       <!-- Joke loading screen: Bill on the loading bar. See js/loading-screen.js. -->
       <div class="loading-screen" id="loading-screen">
         <p class="loading-caption" style="visibility: hidden">&nbsp;</p>
@@ -165,6 +182,8 @@
 <!-- Game code -->
 <script src="js/content-loader.js"></script>
 <script src="js/loading-screen.js"></script>
+<script src="js/post-stream.js"></script>
+<script src="js/monitor.js"></script>
 <script src="js/game-state.js"></script>
 <script src="js/stream-scene.js"></script>
 <script src="js/ui-skin.js"></script>

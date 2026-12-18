@@ -6,11 +6,30 @@
 // copy the new file from art-source/ over the old one in assets/.
 // ============================================================
 
+// Bill's faces. Each has a front version and a 3/4 version for when he's
+// turned. Used on stream (data/post_stream.csv, bill_face column) and on
+// the loading screen (data/loading_screen.csv, head column).
+const BILL_FACES = {
+  neutral: { front: "assets/sprites/dsp_head_front_neutral.png", threeQuarter: "assets/sprites/dsp_head_34.png" },
+  angry:   { front: "assets/sprites/dsp_head_front_angry.png",   threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+  yelling: { front: "assets/sprites/dsp_head_front_yelling.png", threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+  smug:    { front: "assets/sprites/dsp_head_front_smug.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
+  whiny:   { front: "assets/sprites/dsp_head_front_anxious.png", threeQuarter: "assets/sprites/dsp_head_34_babymouth.png" },
+  raging:  { front: "assets/sprites/dsp_head_front_raging.png",  threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
+  joy:     { front: "assets/sprites/dsp_head_front_joy.png",     threeQuarter: "assets/sprites/dsp_head_34.png" },
+  grin:    { front: "assets/sprites/dsp_head_front_grin.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
+};
+
 window.ASSET_MANIFEST = {
   // GoutSydeBill is built from stacked layers (chair, body, head).
   // Every layer image is 64x64 and lines up when stacked, so no offsets are needed.
   bill: {
     frameSize: 64, // width and height of each sprite image, in pixels
+
+    // Faces he can switch to during the after-stream (see BILL_FACES above).
+    faces: BILL_FACES,
+    // At 220 his face becomes this animated strip of 64x64 frames.
+    insaneFace: { file: "assets/sprites/dsp_head_front_insane.png", frames: 4, frameSeconds: 0.12 },
 
     // Layers are drawn back to front in this order.
     layerOrder: ["chair", "body", "head"],
@@ -50,16 +69,23 @@ window.ASSET_MANIFEST = {
       flipoff1:     "assets/sprites/dsp_body_front_flipoff1.png", // one hand
       flipoff2:     "assets/sprites/dsp_front_flipoff2.png",       // both hands
     },
-    heads: {
-      neutral: { front: "assets/sprites/dsp_head_front_neutral.png", threeQuarter: "assets/sprites/dsp_head_34.png" },
-      angry:   { front: "assets/sprites/dsp_head_front_angry.png",   threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
-      yelling: { front: "assets/sprites/dsp_head_front_yelling.png", threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
-      smug:    { front: "assets/sprites/dsp_head_front_smug.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
-      whiny:   { front: "assets/sprites/dsp_head_front_anxious.png", threeQuarter: "assets/sprites/dsp_head_34_babymouth.png" },
-      raging:  { front: "assets/sprites/dsp_head_front_raging.png",  threeQuarter: "assets/sprites/dsp_head_34_burst.png" },
-      joy:     { front: "assets/sprites/dsp_head_front_joy.png",     threeQuarter: "assets/sprites/dsp_head_34.png" },
-      grin:    { front: "assets/sprites/dsp_head_front_grin.png",    threeQuarter: "assets/sprites/dsp_head_34.png" },
-    },
+    heads: BILL_FACES,
+  },
+
+  // Bill's monitor (the desktop). Icons are the artist's trinkets, shown
+  // at 3x. Labels are placeholders: rename them freely.
+  monitor: {
+    iconScale: 3,
+    icons: [
+      { file: "assets/ui/icons/trinket_youtube.png",   label: "Stream" },
+      { file: "assets/ui/icons/trinket_crown.png",     label: "Fans" },
+      { file: "assets/ui/icons/trinket_ghost.png",     label: "Lurkers" },
+      { file: "assets/ui/icons/trinket_rambo.png",     label: "Hall of Fame" },
+      { file: "assets/ui/icons/trinket_cologne1.png",  label: "Cologne" },
+      { file: "assets/ui/icons/trinket_cologne2.png",  label: "Cologne (2)" },
+      { file: "assets/ui/icons/trinket_cologne3.png",  label: "Cologne (3)" },
+      { file: "assets/ui/icons/trinket_cologne4.png",  label: "Cologne FINAL" },
+    ],
   },
 
   // Mood heads used as icons in the stats strip. Any of the artist's 64x64

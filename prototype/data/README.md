@@ -8,6 +8,7 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
 | `chat_usernames.csv` | Names that chat messages are posted under | `username` |
 | `streamer_script.csv` | Bill's lines, played top to bottom | `line`, `seconds` |
 | `loading_screen.csv` | The joke loading screen when the page opens | `line`, `seconds`, `pose`, `head`, `bar`, `notes` |
+| `post_stream.csv` | What happens after the stream "ends": Nightbot's roadmap and Bill's meltdown | `after`, `username`, `message`, `rage`, `paranoia`, `bill_line`, `bill_face`, `notes` |
 
 ## What the columns mean
 
@@ -46,6 +47,21 @@ When the page opens, Bill sits on a loading bar and complains before the game ap
 - `notes`: for you. The game ignores it.
 
 When the last row ends, it fades into the game. Players can click or press any key to skip. To turn it off while you're testing, set `enabled: false` under `loadingScreen` in `js/config.js`.
+
+## After the stream: Nightbot and the meltdown
+
+When the 60 seconds are up, Bill thinks he's ended the stream, but he hasn't. The LIVE badge stays on, the clock counts up in red, and `post_stream.csv` plays, one row at a time from top to bottom:
+
+- `after`: seconds to wait after the previous row.
+- `username`: who posts the message. `Nightbot` (or any name listed under `botNames` in `js/config.js`) is shown as a bot, green with a BOT tag. `random` picks a random name from `chat_usernames.csv`. Any other name is used as written.
+- `message`: the chat message. Leave it blank for a row where only Bill does something.
+- `rage`: how much this message gets to him. **It's a share, not a fixed amount**: however much Rage Bill has when the stream ends, the climb to 220 is split between the messages by their shares, so the last one always lands on exactly 220. A message with `rage` 6 makes him twice as mad as one with 3. Leave it blank or 0 for messages that don't bother him.
+- `paranoia`: adds this much Paranoia when the message appears (a fixed amount).
+- `bill_line`: what Bill says out loud, shown as a caption. Optional.
+- `bill_face`: his face from this row on: `neutral`, `angry`, `yelling`, `smug`, `whiny`, `raging`, `joy` or `grin`. Blank keeps his current face.
+- `notes`: for you. The game ignores it.
+
+After the last row, Bill hits 220: the camera zooms in on his insane face, the whole window glitches, and it fades to black. Then an end card shows ("No, I'm Not a Detractor / Coming 2027") with **Continue**, which opens Bill's monitor. From there, **Go live** starts a new stream. The end card's text, the zoom, and how long the insane face, glitch and fade last are in `js/config.js` under `postStream`. To turn the whole thing off and show the normal results screen instead, set `enabled: false` there.
 
 ## How many you need
 
