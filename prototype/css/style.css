@@ -432,7 +432,8 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   position: absolute; right: 12px; top: 7px;
   font-family: var(--font-pixel); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
 }
-.chat-item.is-read .chat-row { cursor: default; opacity: 0.65; padding-right: 104px; }
+/* Bill has read it: too late to delete, so it greys out. */
+.chat-item.is-read .chat-row { cursor: default; opacity: 0.45; filter: grayscale(1); }
 .chat-item.is-deleted .chat-row { cursor: default; }
 .chat-item.is-deleted .chat-text { color: var(--muted); font-style: italic; }
 .chat-item.is-deleted .chat-user { color: var(--muted) !important; text-decoration: line-through; }
@@ -603,19 +604,31 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .mon-desk { position: absolute; left: 160px; top: 0; width: 960px; height: 720px; background: #000; }
 
 .mon-icons {
-  position: absolute; left: 8px; top: 12px; width: 104px;
-  display: flex; flex-direction: column; gap: 6px;
+  position: absolute; left: 8px; top: 10px; width: 104px; z-index: 1;
+  display: flex; flex-direction: column; gap: 2px;
 }
-.mon-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-.mon-icon-pic { height: 56px; display: flex; align-items: flex-end; justify-content: center; }
+.mon-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+  padding: 3px 2px; border: 0; background: transparent; color: inherit; font: inherit;
+}
+.mon-icon:hover .mon-icon-label, .mon-icon:focus-visible .mon-icon-label { background: var(--win-mid); }
+.mon-icon-pic { min-height: 48px; display: flex; align-items: flex-end; justify-content: center; }
 .mon-icon-pic img { display: block; image-rendering: pixelated; }
 .mon-icon-label { font-family: var(--font-pixel); font-size: var(--fs-small); line-height: 1; color: var(--ink); }
 
-.mon-win { position: absolute; display: flex; flex-direction: column; }
+.mon-win { position: absolute; display: flex; flex-direction: column; z-index: 2; }
+.mon-win .titlebar { cursor: move; touch-action: none; }
+.mon-win.is-max .titlebar { cursor: default; }
+/* Resize from the bottom-right corner, where the window art draws its grip. */
+.mon-grip { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; cursor: nwse-resize; touch-action: none; }
+.mon-win.is-max .mon-grip { display: none; }
 .mon-win .title-text { font-size: var(--fs-small); color: var(--win-dark); }
 .mon-win .titlebar { padding-left: calc(18 * var(--ui-px)); }
-.mon-body { padding: 8px 10px 6px; gap: 6px; overflow: hidden; }
-.mon-cam { display: block; width: 100%; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--win-dark); }
+.mon-body { padding: 8px 10px 6px; gap: 6px; overflow: auto; }
+/* A box a canvas fills exactly (js/room-view.js matches its drawing size). */
+.view-box { position: relative; flex: 1; min-height: 60px; overflow: hidden; box-shadow: 0 0 0 2px var(--win-dark); }
+.view-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.mon-body:has(> .view-box) { overflow: hidden; }
 
 .mon-stat { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
 .mon-stat + .mon-stat { box-shadow: 0 -2px 0 0 var(--win-mid); padding-top: 5px; }
@@ -639,11 +652,41 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .mon-stream.is-locked { background: #111827; color: var(--muted); }
 .mon-stream-kind { font-family: var(--font-pixel); font-size: var(--fs-small); }
 .mon-stream-title { font-family: var(--font-body); font-size: var(--fs-body); line-height: 1; }
-.mon-golive { align-self: flex-end; margin-top: auto; }
-.mon-empty { margin: auto; color: var(--muted); }
+.mon-golive { align-self: flex-end; margin-top: auto; flex: none; }
+
+/* "Coming soon" windows for apps not built yet. */
+.mon-soon { align-items: center; justify-content: center; text-align: center; }
+.mon-soon-pic img { display: block; image-rendering: pixelated; }
+.mon-soon-title { margin: 0; font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head); }
+.mon-soon-text { margin: 0; color: var(--muted); }
+
+/* RGB: the broadcaster preview of Bill. */
+.rgb-body { padding: 6px 8px; }
+.rgb-preview { background: #000; }
+.rgb-preview canvas.is-on-bill { cursor: inherit; }
+.rgb-caption {
+  position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%);
+  max-width: 90%; margin: 0; padding: 4px 10px;
+  background: rgba(16, 22, 44, 0.85); box-shadow: 0 0 0 2px var(--win-dark);
+  text-align: center; pointer-events: none;
+}
+.rgb-rec {
+  position: absolute; right: 8px; bottom: 6px; padding: 1px 5px;
+  font-family: var(--font-pixel); font-size: var(--fs-small); font-weight: 700;
+  color: #fff; background: var(--live); pointer-events: none;
+  animation: blink 1.6s steps(1) infinite;
+}
+.rgb-panels { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rgb-panel {
+  display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; min-width: 0;
+  background: var(--well); box-shadow: inset 0 0 0 2px var(--win-dark);
+  font-family: var(--font-pixel); font-size: var(--fs-small);
+}
+.rgb-panel-title { color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.rgb-panel-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .mon-taskbar {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 100000;
   display: flex; align-items: center; gap: 6px; padding: 0 6px;
   background: var(--win-fill);
   box-shadow: inset 0 2px 0 var(--win-light), inset 0 4px 0 var(--win-dark);
@@ -652,8 +695,21 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .mon-start, .mon-tab, .mon-day {
   padding: 5px 10px 4px; background: var(--well); color: var(--ink);
   box-shadow: inset 0 0 0 2px var(--win-dark);
-  white-space: nowrap;
+  white-space: nowrap; border: 0; font: inherit;
 }
-.mon-start { font-weight: 700; background: var(--win-title); color: var(--win-dark); }
-.mon-tab { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.mon-day { margin-left: auto; font-weight: 700; }
+.mon-start { font-weight: 700; background: var(--win-title); color: var(--win-dark); flex: none; }
+.mon-tabs { flex: 1; min-width: 0; display: flex; gap: 6px; }
+.mon-tab { flex: 0 1 170px; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.mon-tab.is-active { background: var(--win-title); color: var(--win-dark); font-weight: 700; }
+.mon-tab.is-min { color: var(--muted); }
+.mon-day { margin-left: auto; font-weight: 700; flex: none; }
+.mon-start-menu {
+  position: absolute; left: 6px; bottom: 36px; z-index: 100001;
+  display: flex; flex-direction: column; min-width: 220px; padding: 4px;
+  background: var(--win-fill); box-shadow: inset 0 0 0 2px var(--win-dark), 0 0 0 2px var(--win-light);
+}
+.mon-start-item {
+  padding: 6px 10px; border: 0; background: transparent; color: var(--ink); text-align: left;
+  font-family: var(--font-pixel); font-size: var(--fs-small);
+}
+.mon-start-item:hover, .mon-start-item:focus-visible { background: var(--win-title); color: var(--win-dark); }

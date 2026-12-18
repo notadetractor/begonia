@@ -112,10 +112,21 @@
 
   // "Continue" on the end card: fresh stats, then Bill's monitor.
   // "Go live" on the monitor starts a new stream.
+  let rgbPokes = { byRegion: {} };
+  try {
+    const pokes = await loadRgbPokes(GAME_CONFIG.rgb.file, Object.keys(window.ASSET_MANIFEST.bill.faces));
+    rgbPokes = pokes;
+    content.problems.push(...pokes.problems);
+  } catch (err) {
+    content.problems.push(err.message);
+  }
+  view.showContentReport(content); // again, now including rgb_pokes.csv
   const monitor = new Monitor(document.getElementById("monitor"), {
     config: GAME_CONFIG.monitor,
     assets: window.ASSET_MANIFEST,
     state,
+    rgbConfig: GAME_CONFIG.rgb,
+    rgbPokes,
   });
   view.onPlayAgain = async () => {
     view.hideAfterStream();
