@@ -42,7 +42,9 @@
     img.src = file;
     img.alt = "";
     img.onload = () => {
-      const k = Math.max(1, Math.min(maxScale, Math.floor(box / Math.max(img.naturalWidth, img.naturalHeight))));
+      const big = Math.max(img.naturalWidth, img.naturalHeight);
+      // Whole-number enlargement keeps pixels crisp; art bigger than the box is shrunk to fit.
+      const k = big > box ? box / big : Math.min(maxScale, Math.floor(box / big));
       img.style.width = `${img.naturalWidth * k}px`;
       img.style.height = `${img.naturalHeight * k}px`;
     };
@@ -136,6 +138,27 @@
         onResize: () => this.webcam && this.webcam.resize(),
       });
 
+      // Hang Out: the town map. Look only for now.
+      this.wm.add("hangout", {
+        title: "Hang Out", box: place.hangout, state: "closed", minSize: { w: 240, h: 180 },
+        content: (body) => {
+          const box = el("div", "view-box mon-map");
+          const img = el("img");
+          img.alt = "Map of Bill's town";
+          img.src = a.monitor.hangoutMap;
+          img.draggable = false;
+          img.onload = () => this.fitMap();
+          img.onerror = () => { // map art missing: say so instead of a broken picture
+            box.replaceChildren(el("p", "mon-soon-text", this.cfg.comingSoonText));
+          };
+          box.appendChild(img);
+          body.appendChild(box);
+          this.mapBox = box;
+          this.mapImg = img;
+        },
+        onResize: () => this.fitMap(),
+      });
+
       // Task Manager: Bill's stats with the mood heads.
       this.wm.add("taskmgr", { title: "Task Manager", box: place.taskmgr, minSize: { w: 220, h: 160 }, content: (body) => this.buildStats(body) });
 
@@ -171,6 +194,16 @@
     }
 
     // Opens an app's window, or a "Coming soon" window for apps not built yet.
+    // Fits the map in its window: whole-number scales when it's smaller, so pixels stay crisp.
+    fitMap() {
+      const img = this.mapImg, box = this.mapBox;
+      if (!img || !box || !img.naturalWidth) return;
+      const fit = Math.min(box.clientWidth / img.naturalWidth, box.clientHeight / img.naturalHeight);
+      const k = fit >= 1 ? Math.floor(fit) : fit;
+      img.style.width = `${Math.round(img.naturalWidth * k)}px`;
+      img.style.height = `${Math.round(img.naturalHeight * k)}px`;
+    }
+
     openApp(icon) {
       const id = icon.opens || `app-${icon.label}`;
       if (!this.wm.has(id)) {

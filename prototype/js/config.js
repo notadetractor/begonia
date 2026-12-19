@@ -151,6 +151,7 @@ window.GAME_CONFIG = {
       taskmgr: { x: 636, y: 14,  w: 310, h: 450 },
       stream:  { x: 120, y: 340, w: 500, h: 312 },
       rgb:     { x: 240, y: 70,  w: 560, h: 460 },
+      hangout: { x: 180, y: 40,  w: 600, h: 480 },
     },
   },
 

@@ -743,3 +743,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 }
 .site-footer p { margin: 0; }
 .site-footer a { color: inherit; }
+
+/* ---------- Hang Out map ---------- */
+.mon-map { display: grid; place-items: center; background: #000; overflow: hidden; }
+.mon-map img { position: static; image-rendering: pixelated; user-select: none; }
