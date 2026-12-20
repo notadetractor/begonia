@@ -595,24 +595,24 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 }
 .mon-stage {
   position: relative; flex: none;
-  width: 1280px; height: 720px;
+  width: var(--mon-w, 1280px); height: 720px;
   transform: scale(var(--mon-scale, 1));
   background: #000;
   /* Window art at 2x here, smaller than the main game window. */
   --ui-px: 2px;
 }
-.mon-side { position: absolute; top: 0; width: 160px; height: 720px; image-rendering: pixelated; }
+.mon-side { position: absolute; top: 0; width: var(--mon-side, 160px); height: 720px; image-rendering: pixelated; }
 .mon-side-left { left: 0; }
 .mon-side-right { right: 0; }
-.mon-desk { position: absolute; left: 160px; top: 0; width: 960px; height: 720px; background: #000; }
+.mon-desk { position: absolute; left: var(--mon-side, 160px); top: 0; width: 960px; height: 720px; background: #000; }
 
 .mon-icons {
-  position: absolute; left: 8px; top: 10px; width: 104px; z-index: 1;
-  display: flex; flex-direction: column; gap: 2px;
+  position: absolute; left: 8px; top: 6px; width: 104px; z-index: 1;
+  display: flex; flex-direction: column; gap: 1px;
 }
 .mon-icon {
-  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
-  padding: 3px 2px; border: 0; background: transparent; color: inherit; font: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  padding: 1px 2px; border: 0; background: transparent; color: inherit; font: inherit;
 }
 .mon-icon:hover .mon-icon-label, .mon-icon:focus-visible .mon-icon-label { background: var(--win-mid); }
 .mon-icon-pic { min-height: 48px; display: flex; align-items: flex-end; justify-content: center; }
@@ -779,8 +779,25 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .mon-setup-foot .mon-golive { margin-top: 0; }
 .mon-golive:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* After GO LIVE: the loading screen inside the window, forever. */
-.mon-endless { padding: 0; overflow: hidden; }
-.mon-loading { position: relative; inset: auto; flex: 1; z-index: auto; gap: 6px; }
-.mon-loading .loading-caption { font-size: var(--fs-small); }
-.mon-loading .loading-percent { font-size: var(--fs-body); }
+/* After GO LIVE: a window that just says it's glitched. */
+.mon-body.mon-glitched { display: grid; place-items: center; background: #000; overflow: hidden; }
+.mon-glitched-text {
+  position: relative; margin: 0; padding: 0 12px; text-align: center;
+  font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-head);
+  color: var(--bad); letter-spacing: 1px;
+  animation: glitchJump 2.4s steps(1) infinite;
+}
+/* Red and cyan copies, nudged sideways now and then. */
+.mon-glitched-text::before, .mon-glitched-text::after {
+  content: attr(data-text); position: absolute; inset: 0; padding: 0 12px;
+  mix-blend-mode: screen; opacity: 0.8;
+}
+.mon-glitched-text::before { color: #ff3a5c; transform: translateX(-2px); clip-path: inset(0 0 55% 0); }
+.mon-glitched-text::after { color: #5ce1ff; transform: translateX(2px); clip-path: inset(50% 0 0 0); }
+@keyframes glitchJump {
+  0%, 86%, 100% { transform: none; }
+  88% { transform: translate(3px, -1px) skewX(8deg); }
+  91% { transform: translate(-4px, 1px); }
+  94% { transform: translate(2px, 0) skewX(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .mon-glitched-text { animation: none; } }

@@ -166,9 +166,8 @@ window.GAME_CONFIG = {
       { kind: "Gameplay",          titles: ["This Game Is Broken", "Graphics Are Great. Music Is Great."] },
     ],
     titleMaxLength: 40,
-    // After GO LIVE the Stream window shows the loading screen, forever.
-    // Its lines are the rows in data/loading_screen.csv whose bar is under 100.
-    endlessPercentCap: 99,
+    // GO LIVE opens a window with this text (for now).
+    goLiveText: "Glitched until 2027",
     comingSoonText: "Coming soon.",
     // Where each window starts, in pixels on the 960x686 desktop.
     windows: {
