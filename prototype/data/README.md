@@ -20,6 +20,7 @@ Everything Bill says and everything chat types lives in three spreadsheet files 
   - `detractor`: a troll. Lowers Self-Regard and raises Rage and Paranoia when Bill reads it. The player should delete these.
 - `message` is the text that appears in chat. Emoji are fine.
 - `username` is optional. Leave it blank and the message gets a random name from `chat_usernames.csv`. Fill it in and the message **always** comes from that chatter. It's still picked at random along with the others, so it shows up in some streams and not others. Use this for a regular's catchphrase, or anything that only makes sense from one person. The name doesn't need to be in `chat_usernames.csv`.
+- **Special chatters** (DentingTiger and WaydeR for now) are listed in `js/config.js` under `specialChatters`. Their messages are kept out of the random picks: each of them shows up 1 or 2 times per stream, saying one of their own lines. To add one, write their messages here with their username and add the name to that list. Leave them out of `chat_usernames.csv`.
 - `notes` is for you. The game ignores it. Use it for where a message came from, ideas, or anything else.
 
 You can add more columns of your own (for example `source` or `date_saved`). The game only reads the columns it knows.

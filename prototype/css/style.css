@@ -743,3 +743,44 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 }
 .site-footer p { margin: 0; }
 .site-footer a { color: inherit; }
+
+/* ---------- Hang Out map ---------- */
+.mon-map { display: grid; place-items: center; background: #000; overflow: hidden; }
+.mon-map img { position: static; image-rendering: pixelated; user-select: none; }
+
+/* ---------- Sock account name (after the end card) ---------- */
+.name-screen { z-index: 47; background: #000; }
+.name-card { min-width: min(360px, 90%); padding-bottom: 12px; }
+.name-input, .mon-title-input {
+  font: inherit; font-family: var(--font-body); font-size: var(--fs-body);
+  width: 100%; box-sizing: border-box;
+  padding: 4px 8px;
+  color: var(--ink); background: var(--win-dark);
+  border: 0; box-shadow: inset 0 0 0 2px var(--win-title);
+}
+.name-input:focus-visible, .mon-title-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Stream window: pick a type, name it, GO LIVE ---------- */
+.mon-setup { gap: 6px; }
+.mon-streams .mon-stream {
+  font: inherit; text-align: left; cursor: pointer;
+  min-height: 40px; padding: 3px 8px; border: 0;
+}
+.mon-streams .mon-stream .mon-stream-title { font-size: var(--fs-body); }
+.mon-streams .mon-stream:hover:not(:disabled) { filter: brightness(1.08); }
+.mon-streams .mon-stream[aria-checked="true"] { background: var(--accent); box-shadow: inset 0 0 0 3px var(--win-dark); }
+.mon-streams .mon-stream:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mon-title-label { font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.mon-title-row { display: flex; gap: 6px; }
+.mon-title-row .mon-title-input { flex: 1; min-width: 0; }
+.mon-random { flex: none; font-size: var(--fs-small); padding: 2px 8px; }
+.mon-setup-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.mon-mod { font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); }
+.mon-setup-foot .mon-golive { margin-top: 0; }
+.mon-golive:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* After GO LIVE: the loading screen inside the window, forever. */
+.mon-endless { padding: 0; overflow: hidden; }
+.mon-loading { position: relative; inset: auto; flex: 1; z-index: auto; gap: 6px; }
+.mon-loading .loading-caption { font-size: var(--fs-small); }
+.mon-loading .loading-percent { font-size: var(--fs-body); }

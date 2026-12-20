@@ -69,6 +69,7 @@
 
     // --- Chat messages ---
     const messages = {};
+    const specialMsgs = {};
     for (const type of chatTypes) messages[type] = [];
     for (const rec of await loadTable(files.chatMessages, ["type", "message"], problems)) {
       const type = rec.type.toLowerCase();
@@ -78,6 +79,12 @@
         continue;
       }
       // username is optional: filled in, the message always comes from that chatter.
+      // Special chatters' messages are kept apart, so they only show up 1-2 times.
+      const special = ((typeof GAME_CONFIG !== "undefined" && GAME_CONFIG.specialChatters) || {}).names || [];
+      if (rec.username && special.includes(rec.username)) {
+        (specialMsgs[type] = specialMsgs[type] || []).push({ text: rec.message, username: rec.username });
+        continue;
+      }
       messages[type].push({ text: rec.message, username: rec.username || "" });
     }
 
@@ -103,7 +110,7 @@
     for (const type of chatTypes) counts[type] = messages[type].length;
 
     problems.forEach((p) => console.warn(p));
-    return { chatPool: { usernames, messages }, script: { lines }, counts, problems };
+    return { chatPool: { usernames, messages, special: specialMsgs }, script: { lines }, counts, problems };
   }
 
   window.loadContent = loadContent;

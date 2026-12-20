@@ -42,7 +42,9 @@
     img.src = file;
     img.alt = "";
     img.onload = () => {
-      const k = Math.max(1, Math.min(maxScale, Math.floor(box / Math.max(img.naturalWidth, img.naturalHeight))));
+      const big = Math.max(img.naturalWidth, img.naturalHeight);
+      // Whole-number enlargement keeps pixels crisp; art bigger than the box is shrunk to fit.
+      const k = big > box ? box / big : Math.min(maxScale, Math.floor(box / big));
       img.style.width = `${img.naturalWidth * k}px`;
       img.style.height = `${img.naturalHeight * k}px`;
     };
@@ -50,7 +52,9 @@
   }
 
   class Monitor {
-    constructor(root, { config, assets, state, rgbConfig, rgbPokes }) {
+    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig }) {
+      this.loadingRows = loadingRows;
+      this.billConfig = billConfig;
       this.root = root;
       this.stage = root.querySelector(".mon-stage");
       this.cfg = config;
@@ -136,25 +140,35 @@
         onResize: () => this.webcam && this.webcam.resize(),
       });
 
+      // Hang Out: the town map. Look only for now.
+      this.wm.add("hangout", {
+        title: "Hang Out", box: place.hangout, state: "closed", minSize: { w: 240, h: 180 },
+        content: (body) => {
+          const box = el("div", "view-box mon-map");
+          const img = el("img");
+          img.alt = "Map of Bill's town";
+          img.src = a.monitor.hangoutMap;
+          img.draggable = false;
+          img.onload = () => this.fitMap();
+          img.onerror = () => { // map art missing: say so instead of a broken picture
+            box.replaceChildren(el("p", "mon-soon-text", this.cfg.comingSoonText));
+          };
+          box.appendChild(img);
+          body.appendChild(box);
+          this.mapBox = box;
+          this.mapImg = img;
+        },
+        onResize: () => this.fitMap(),
+      });
+
       // Task Manager: Bill's stats with the mood heads.
       this.wm.add("taskmgr", { title: "Task Manager", box: place.taskmgr, minSize: { w: 220, h: 160 }, content: (body) => this.buildStats(body) });
 
-      // Stream: stream types and Go live.
+      // Stream: pick a type, name it, GO LIVE (then it loads forever).
       this.wm.add("stream", {
-        title: "Stream", box: place.stream,
-        content: (body) => {
-          const list = el("div", "mon-streams");
-          for (const t of this.cfg.streamTypes) {
-            const tile = el("div", `mon-stream${t.locked ? " is-locked" : ""}`);
-            if (t.locked) tile.appendChild(el("span", "mon-stream-title", "???"));
-            else tile.append(el("span", "mon-stream-kind", t.kind), el("span", "mon-stream-title", t.title));
-            list.appendChild(tile);
-          }
-          const go = el("button", "btn mon-golive", "GO LIVE");
-          go.type = "button";
-          go.addEventListener("click", () => this.onGoLive && this.onGoLive());
-          body.append(list, go);
-        },
+        title: "Stream", box: place.stream, minSize: { w: 320, h: 260 },
+        content: (body) => this.buildStreamSetup(body),
+        onResize: () => this.endless && this.endless.resize(),
       });
 
       // RGB starts closed; its icon opens it.
@@ -170,7 +184,114 @@
       this.built = true;
     }
 
+    // The Stream window: type tiles, a title box with RANDOM, the mod name, GO LIVE.
+    buildStreamSetup(body) {
+      const cfg = this.cfg;
+      this.streamBody = body;
+      body.classList.add("mon-setup");
+      let picked = null;
+
+      const list = el("div", "mon-streams");
+      list.setAttribute("role", "radiogroup");
+      list.setAttribute("aria-label", "Stream type");
+      const tiles = [];
+      cfg.streamTypes.forEach((t) => {
+        const tile = el("button", `mon-stream${t.locked ? " is-locked" : ""}`);
+        tile.type = "button";
+        tile.setAttribute("role", "radio");
+        tile.setAttribute("aria-checked", "false");
+        if (t.locked) { tile.disabled = true; tile.appendChild(el("span", "mon-stream-title", "???")); }
+        else {
+          tile.appendChild(el("span", "mon-stream-title", t.kind));
+          if (t.subtitle) tile.appendChild(el("span", "mon-stream-kind", t.subtitle));
+          tile.addEventListener("click", () => {
+            picked = t;
+            for (const x of tiles) x.setAttribute("aria-checked", String(x === tile));
+            refresh();
+          });
+        }
+        tiles.push(tile);
+        list.appendChild(tile);
+      });
+
+      const label = el("label", "mon-title-label", "Stream title");
+      const row = el("div", "mon-title-row");
+      const input = el("input", "mon-title-input");
+      input.type = "text";
+      input.maxLength = cfg.titleMaxLength || 40;
+      input.placeholder = "Name your stream";
+      input.id = "mon-stream-title";
+      label.htmlFor = input.id;
+      const random = el("button", "btn mon-random", "RANDOM");
+      random.type = "button";
+      random.addEventListener("click", () => {
+        const pool = picked ? picked.titles : cfg.streamTypes.flatMap((t) => t.titles || []);
+        if (!pool || !pool.length) return;
+        let next = input.value;
+        for (let n = 0; n < 6 && next === input.value; n++) next = pool[Math.floor(Math.random() * pool.length)];
+        input.value = next;
+        refresh();
+      });
+      row.append(input, random);
+      input.addEventListener("input", refresh);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !go.disabled) go.click(); });
+
+      const foot = el("div", "mon-setup-foot");
+      this.modLabel = el("span", "mon-mod", "");
+      const go = el("button", "btn mon-golive", "GO LIVE");
+      go.type = "button";
+      go.addEventListener("click", () => this.goLive(picked, input.value.trim()));
+      foot.append(this.modLabel, go);
+
+      function refresh() {
+        go.disabled = !picked || !input.value.trim();
+        go.title = !picked ? "Pick a stream type first" : !input.value.trim() ? "Name the stream first" : "";
+      }
+      refresh();
+      this.updateMod();
+      body.append(list, label, row, foot);
+    }
+
+    updateMod() {
+      if (this.modLabel) this.modLabel.textContent = this.playerName ? `Mod: ${this.playerName}` : "";
+    }
+
+    setPlayerName(name) {
+      this.playerName = name;
+      this.updateMod();
+    }
+
+    // GO LIVE: the window shows the loading screen, and it never finishes.
+    goLive(type, title) {
+      if (!type || !title) return;
+      this.wm.setTitle("stream", `LIVE - ${type.kind}: ${title}`);
+      const body = this.streamBody;
+      body.replaceChildren();
+      body.classList.remove("mon-setup");
+      body.classList.add("mon-endless");
+      const root = el("div", "loading-screen mon-loading");
+      const caption = el("p", "loading-caption");
+      const canvas = el("canvas", "loading-canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", "Bill sitting on a loading bar");
+      root.append(caption, canvas, el("p", "loading-percent"));
+      body.appendChild(root);
+      this.endless = new LoadingScreen(root, this.assets.loadingScreen, {}, this.billConfig);
+      this.endless.playEndless(this.loadingRows || [], this.cfg.endlessPercentCap || 99);
+      if (this.onGoLive) this.onGoLive(type, title);
+    }
+
     // Opens an app's window, or a "Coming soon" window for apps not built yet.
+    // Fits the map in its window: whole-number scales when it's smaller, so pixels stay crisp.
+    fitMap() {
+      const img = this.mapImg, box = this.mapBox;
+      if (!img || !box || !img.naturalWidth) return;
+      const fit = Math.min(box.clientWidth / img.naturalWidth, box.clientHeight / img.naturalHeight);
+      const k = fit >= 1 ? Math.floor(fit) : fit;
+      img.style.width = `${Math.round(img.naturalWidth * k)}px`;
+      img.style.height = `${Math.round(img.naturalHeight * k)}px`;
+    }
+
     openApp(icon) {
       const id = icon.opens || `app-${icon.label}`;
       if (!this.wm.has(id)) {

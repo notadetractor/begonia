@@ -83,6 +83,24 @@
           });
         }
       }
+      // Special chatters (js/config.js, specialChatters): 1-2 of their own messages each.
+      const sp = this.cfg.specialChatters;
+      if (sp && sp.names) {
+        for (const name of sp.names) {
+          const own = [];
+          for (const [category, msgs] of Object.entries(pool.special || {})) {
+            for (const m of msgs) if (m.username === name) own.push({ category, m });
+          }
+          if (!own.length) continue;
+          shuffle(own, this.rng);
+          const n = Math.min(own.length, sp.min + Math.floor(this.rng() * (sp.max - sp.min + 1)));
+          for (let i = 0; i < n; i++) {
+            const { category, m } = own[i];
+            const def = this.cfg.chatMix[category] || {};
+            list.push({ category, text: m.text, user: name, onRead: def.onRead || {}, onDelete: def.onDelete || {} });
+          }
+        }
+      }
       list = shuffle(list, this.rng);
 
       // Messages without a named chatter get a random username.

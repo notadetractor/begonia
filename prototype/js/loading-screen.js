@@ -145,6 +145,40 @@
       });
     }
 
+    // Never finishes: for the Stream window after GO LIVE on Bill's monitor.
+    // Cycles through the rows whose bar is under 100 while the bar creeps
+    // toward percentCap and never gets there. Clicks don't skip it.
+    async playEndless(rows, percentCap = 99) {
+      await this.loadArt();
+      const loop = rows.filter((r) => r.bar < 100 && r.line);
+      if (!loop.length) loop.push({ line: "", seconds: 4, pose: "swivel", head: "neutral", bar: 0 });
+      this.resize();
+      let i = -1, rowTime = 0, animTime = 0, bar = 0, last = 0;
+      const next = () => {
+        i = (i + 1) % loop.length;
+        rowTime = 0;
+        this.caption.textContent = loop[i].line || "\u00a0";
+        this.caption.style.visibility = loop[i].line ? "visible" : "hidden";
+      };
+      next();
+      this.stopped = false;
+      const frame = (now) => {
+        if (this.stopped) return;
+        const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+        last = now;
+        rowTime += dt;
+        animTime += dt;
+        // Fast at first, then slower and slower: it never reaches the cap.
+        bar += (percentCap - bar) * dt * 0.06;
+        this.draw(loop[i], animTime, Math.min(bar, percentCap - 0.01));
+        if (rowTime >= loop[i].seconds + 2) next();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    stop() { this.stopped = true; }
+
     // Biggest whole-number scale that fits, so the pixels stay crisp.
     resize() {
       const dpr = window.devicePixelRatio || 1;

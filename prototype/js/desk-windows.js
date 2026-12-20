@@ -36,6 +36,16 @@
       });
     }
 
+    // Changes a window's title (title bar, taskbar tab and START menu).
+    setTitle(id, title) {
+      const w = this.windows.get(id);
+      if (!w) return;
+      w.title = title;
+      const t = w.win.querySelector(".title-text");
+      if (t) t.textContent = title;
+      this.render();
+    }
+
     // Adds a window. content(body) fills it. state: "open", "minimized" or "closed".
     add(id, { title, box, minSize = { w: 220, h: 140 }, state = "open", content, onResize }) {
       const win = el("div", "mon-win");
