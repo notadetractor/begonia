@@ -17,6 +17,7 @@
   // Turn it off with loadingScreen.enabled in js/config.js.
   const loadingRoot = document.getElementById("loading-screen");
   const loadingProblems = [];
+  let loadingRows = [];
   if (GAME_CONFIG.loadingScreen.enabled) {
     try {
       const screen = new LoadingScreen(loadingRoot, window.ASSET_MANIFEST.loadingScreen, GAME_CONFIG.loadingScreen, GAME_CONFIG.bill);
@@ -26,6 +27,7 @@
         Object.keys(window.ASSET_MANIFEST.loadingScreen.heads)
       );
       loadingProblems.push(...script.problems);
+      loadingRows = script.rows;
       screen.play(script.rows); // not awaited: the game loads underneath
     } catch (err) {
       console.warn(err.message);
@@ -131,18 +133,50 @@
     state,
     rgbConfig: GAME_CONFIG.rgb,
     rgbPokes,
+    loadingRows,
+    billConfig: GAME_CONFIG.bill,
   });
+  monitor.setPlayerName(loadPlayerName());
   view.onPlayAgain = async () => {
+    // Ask for the player's sock account name before Bill's monitor.
+    const name = await askPlayerName(GAME_CONFIG.playerName, loadPlayerName());
+    monitor.setPlayerName(name);
     view.hideAfterStream();
     state.apply(Object.fromEntries(
       Object.entries(GAME_CONFIG.startingStats).map(([k, v]) => [k, v - state.stats[k]])
     ));
     await monitor.show();
   };
-  monitor.onGoLive = () => {
-    monitor.hide();
-    startStream();
-  };
+  // GO LIVE on the monitor: the Stream window loads forever (see monitor.js).
+  monitor.onGoLive = () => music.stop();
+
+  // The sock account name: remembered in this browser.
+  function loadPlayerName() {
+    try { return localStorage.getItem("playerName") || ""; } catch (e) { return ""; }
+  }
+  function askPlayerName(cfg, current) {
+    return new Promise((resolve) => {
+      const screen = document.getElementById("name-screen");
+      const input = document.getElementById("name-input");
+      const form = document.getElementById("name-form");
+      document.getElementById("name-title").textContent = cfg.title;
+      document.getElementById("name-ok").textContent = cfg.button;
+      input.placeholder = cfg.placeholder;
+      input.maxLength = cfg.maxLength;
+      input.value = current || "";
+      screen.hidden = false;
+      input.focus();
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        // Usernames: letters, numbers and _ only. Spaces become _.
+        let name = input.value.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_]/g, "").slice(0, cfg.maxLength);
+        if (!name) name = cfg.placeholder;
+        try { localStorage.setItem("playerName", name); } catch (err) { /* no storage here */ }
+        screen.hidden = true;
+        resolve(name);
+      };
+    });
+  }
 
   view.onStart = startStream;
   view.onDelete = (id) => stream && stream.deleteChat(id);

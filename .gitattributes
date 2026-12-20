@@ -12,6 +12,10 @@
 art-source/** filter=lfs diff=lfs merge=lfs -text
 # ...except notes, which stay normal text so GitHub can show them
 art-source/**/*.md -filter -diff -merge text
+# ...and PNGs, which are small. Stored normally, they show on GitHub and
+# Claude can read them. (PNGs added before this change may still be in LFS;
+# if GitHub Desktop lists them as changed, it's fine to commit them.)
+art-source/**/*.png -filter -diff -merge binary
 
 # Layered/working art formats, wherever they end up
 *.psd       filter=lfs diff=lfs merge=lfs -text

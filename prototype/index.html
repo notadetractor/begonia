@@ -40,6 +40,16 @@
         <button class="btn" id="end-again" type="button">Continue</button>
       </div>
 
+      <!-- Sock account name: asked after "Continue", before Bill's monitor.
+           Text is in js/config.js under playerName. -->
+      <div class="overlay name-screen" id="name-screen" hidden>
+        <form class="win overlay-card name-card" id="name-form" autocomplete="off">
+          <h1 id="name-title">Sock account name</h1>
+          <input class="name-input" id="name-input" type="text" aria-labelledby="name-title" spellcheck="false">
+          <button class="btn" id="name-ok" type="submit">Log in</button>
+        </form>
+      </div>
+
       <!-- Joke loading screen: Bill on the loading bar. See js/loading-screen.js. -->
       <div class="loading-screen" id="loading-screen">
         <p class="loading-caption" style="visibility: hidden">&nbsp;</p>

@@ -78,19 +78,23 @@ window.ASSET_MANIFEST = {
   // trinkets. Labels can be renamed freely.
   monitor: {
     iconScale: 3,
-    // "opens" names the window an icon opens: stream, rgb, webcam or taskmgr.
+    // "opens" names the window an icon opens: stream, rgb, hangout, webcam or taskmgr.
     // Icons without one open a "Coming soon" window for now.
+    // The artist's originals are in art-source/ui/icons/; these are the game's copies.
     icons: [
-      { file: "assets/ui/icons/trinket_youtube.png",  label: "Stream",       opens: "stream" },
-      { file: "assets/ui/icons/icon_rgb.png",         label: "RGB",          opens: "rgb" },
-      { file: "assets/ui/icons/icon_hangout.png",     label: "Hang Out" },
-      { file: "assets/ui/icons/trinket_cologne1.png", label: "Trinkets" },
-      { file: "assets/ui/icons/icon_xitter.png",      label: "Xitter" },
-      { file: "assets/ui/icons/trinket_ghost.png",    label: "Usurp" },
-      { file: "assets/ui/icons/icon_email.png",       label: "Email" },
-      { file: "assets/ui/icons/trinket_crown.png",    label: "Fans" },
-      { file: "assets/ui/icons/trinket_rambo.png",    label: "Hall of Fame" },
+      { file: "assets/ui/icons/icon-stream.png",     label: "Stream",       opens: "stream" },
+      { file: "assets/ui/icons/icon-rgb.png",        label: "RGB",          opens: "rgb" },
+      { file: "assets/ui/icons/icon-hangout.png",    label: "Hang Out",     opens: "hangout" },
+      { file: "assets/ui/icons/icon-trinkets.png",   label: "Trinkets" },
+      { file: "assets/ui/icons/icon-xitter.png",     label: "Xitter" },
+      { file: "assets/ui/icons/icon-usurp.png",      label: "Usurp" },
+      { file: "assets/ui/icons/icon-email.png",      label: "Email" },
+      { file: "assets/ui/icons/icon-fans.png",       label: "Fans" },
+      { file: "assets/ui/icons/icon-halloffame.png", label: "Hall of Fame" },
     ],
+    // Hang Out: the map of Bill's town (original in art-source/hangout/).
+    // Nothing on it is clickable yet.
+    hangoutMap: "assets/hangout/dspmap.png",
   },
 
   // Mood heads used as icons in the stats strip. Any of the artist's 64x64

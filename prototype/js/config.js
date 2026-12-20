@@ -47,7 +47,7 @@ window.GAME_CONFIG = {
 
   // Bill's stats at the start of the game.
   startingStats: {
-    followers: 1204,
+    followers: 1651,
     money: 37,
     selfRegard: 100,
     paranoia: 40,
@@ -130,27 +130,53 @@ window.GAME_CONFIG = {
     "Copyright 2026 Snaga. All rights reserved. Art, writing and code may not be reused without permission.",
   ],
 
+  // The player's name, asked after "Continue" on the end card, before Bill's
+  // monitor. It's remembered in the browser and shown as the mod name.
+  playerName: {
+    title: "Sock account name",
+    placeholder: "TotallyNotADetractor",
+    button: "Log in",
+    maxLength: 20,
+  },
+
+  // Chatters with their own messages (rows in chat_messages.csv with their
+  // username). They aren't in the random name pool; each shows up between
+  // min and max times per stream, using their own messages.
+  specialChatters: {
+    names: ["DentingTiger", "WaydeR"],
+    min: 1,
+    max: 2,
+  },
+
   // Bill's monitor: the desktop after "Continue" on the end card.
   // For now only "Go live" does anything; everything else is for show.
   // Icons (art and labels) are in js/assets.js under monitor.
   monitor: {
     day: 1,
-    // Stream types listed in the Stream window. locked: true shows "???".
+    // Stream types in the Stream window. Pick one, name the stream, GO LIVE.
+    // subtitle is optional (shown under the type). titles are what the
+    // RANDOM button picks from. locked: true shows a tile you can't pick.
     streamTypes: [
-      { kind: "Q&A 1",          title: "No, I Do Not Have a Garden" },
-      { kind: "Let's Play 1",   title: "I Didn't Tell It to Do That" },
-      { locked: true },
-      { locked: true },
-      { locked: true },
-      { locked: true },
+      { kind: "Q&A",               titles: ["No, I Do Not Have a Garden", "THAT'S AN INTERESTING QUESTION!", "Yes, I Can Do a Pushup"] },
+      { kind: "Suggestion Box",    titles: ["You Suggested It, I'm Reading It", "Suggestions (Within Reason)"] },
+      { kind: "GSB Tries It",      subtitle: "Cologne Reviews", titles: ["Smells Like Support", "An Old Country Buffet of Scents"] },
+      { kind: "Chill with Bill",   titles: ["Not a Children's Entertainer", "Just Chatting, Of Support"] },
+      { kind: "Tech Issue Stream", titles: ["I Didn't Tell It to Do That", "It's CLAIMING", "Life Doesn't Run at 30 FPS"] },
+      { kind: "GSB Reacks!",       titles: ["Reacking to Thumbwhales", "GSB Reacks to Your Clips"] },
+      { kind: "Gameplay",          titles: ["This Game Is Broken", "Graphics Are Great. Music Is Great."] },
     ],
+    titleMaxLength: 40,
+    // After GO LIVE the Stream window shows the loading screen, forever.
+    // Its lines are the rows in data/loading_screen.csv whose bar is under 100.
+    endlessPercentCap: 99,
     comingSoonText: "Coming soon.",
     // Where each window starts, in pixels on the 960x686 desktop.
     windows: {
-      webcam:  { x: 120, y: 14,  w: 500, h: 312 },
+      webcam:  { x: 120, y: 14,  w: 500, h: 272 },
       taskmgr: { x: 636, y: 14,  w: 310, h: 450 },
-      stream:  { x: 120, y: 340, w: 500, h: 312 },
+      stream:  { x: 120, y: 296, w: 500, h: 380 },
       rgb:     { x: 240, y: 70,  w: 560, h: 460 },
+      hangout: { x: 180, y: 40,  w: 600, h: 480 },
     },
   },
 
