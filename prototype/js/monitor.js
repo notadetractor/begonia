@@ -14,9 +14,13 @@
 // ============================================================
 
 (function () {
-  const W = 1280;
+  // The screen is the 960-wide desktop plus a side panel on each side.
+  // With side banners (js/assets.js, monitor.sideBanners) the panels are as
+  // wide as the banner art at its scale, so none of it is cut off.
   const H = 720;
-  const SIDE = 160;    // width of each side panel
+  const DESK_W = 960;
+  let SIDE = 160;      // width of each side panel
+  let W = DESK_W + SIDE * 2;
   const TASKBAR = 34;  // height of the taskbar
   const ICON_BOX = 54; // desktop icons are scaled to fit this many pixels
 
@@ -65,6 +69,13 @@
       this.onGoLive = null;
       this.built = false;
       this.scale = 1;
+      const b = assets.monitor.sideBanners;
+      if (b && b.width) {
+        SIDE = b.width * b.scale;
+        W = DESK_W + SIDE * 2;
+      }
+      this.stage.style.setProperty("--mon-w", `${W}px`);
+      this.stage.style.setProperty("--mon-side", `${SIDE}px`);
       window.addEventListener("resize", () => this.fit());
       state.onChange(() => { if (this.built) this.update(); });
     }
@@ -168,7 +179,6 @@
       this.wm.add("stream", {
         title: "Stream", box: place.stream, minSize: { w: 320, h: 260 },
         content: (body) => this.buildStreamSetup(body),
-        onResize: () => this.endless && this.endless.resize(),
       });
 
       // RGB starts closed; its icon opens it.
@@ -261,23 +271,27 @@
       this.updateMod();
     }
 
-    // GO LIVE: the window shows the loading screen, and it never finishes.
+    // GO LIVE: opens a "live" window that's glitched (for now).
     goLive(type, title) {
       if (!type || !title) return;
-      this.wm.setTitle("stream", `LIVE - ${type.kind}: ${title}`);
-      const body = this.streamBody;
-      body.replaceChildren();
-      body.classList.remove("mon-setup");
-      body.classList.add("mon-endless");
-      const root = el("div", "loading-screen mon-loading");
-      const caption = el("p", "loading-caption");
-      const canvas = el("canvas", "loading-canvas");
-      canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", "Bill sitting on a loading bar");
-      root.append(caption, canvas, el("p", "loading-percent"));
-      body.appendChild(root);
-      this.endless = new LoadingScreen(root, this.assets.loadingScreen, {}, this.billConfig);
-      this.endless.playEndless(this.loadingRows || [], this.cfg.endlessPercentCap || 99);
+      const winTitle = `LIVE - ${type.kind}: ${title}`;
+      if (this.wm.has("live")) {
+        this.wm.setTitle("live", winTitle);
+        this.wm.open("live");
+      } else {
+        const s = this.cfg.windows.stream;
+        this.wm.add("live", {
+          title: winTitle,
+          box: { x: s.x + 60, y: Math.max(14, s.y - 120), w: 440, h: 260 },
+          minSize: { w: 260, h: 160 },
+          content: (body) => {
+            body.classList.add("mon-glitched");
+            const text = el("p", "mon-glitched-text", this.cfg.goLiveText);
+            text.dataset.text = this.cfg.goLiveText;
+            body.appendChild(text);
+          },
+        });
+      }
       if (this.onGoLive) this.onGoLive(type, title);
     }
 
@@ -311,9 +325,29 @@
       }
     }
 
-    // Side panels: the edges of Bill's room, at 3x.
+    // Side panels: the artist's banners (one per side) if there are any,
+    // otherwise the edges of Bill's room, at 3x.
     async buildSides() {
       const a = this.assets;
+      const b = a.monitor.sideBanners;
+      if (b) {
+        for (const side of ["left", "right"]) {
+          const img = await loadImage(b[side]);
+          const c = el("canvas", `mon-side mon-side-${side}`);
+          c.width = SIDE;
+          c.height = H;
+          const ctx = c.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = b.fill || "#000";
+          ctx.fillRect(0, 0, SIDE, H);
+          if (img) {
+            const w = img.width * b.scale, h = img.height * b.scale;
+            ctx.drawImage(img, side === "left" ? 0 : SIDE - w, Math.round((H - h) / 2), w, h);
+          }
+          this.stage.appendChild(c);
+        }
+        return;
+      }
       const layers = [];
       for (const layer of a.scene.layers) if (typeof layer === "string") layers.push(await loadImage(layer));
       for (const side of ["left", "right"]) {

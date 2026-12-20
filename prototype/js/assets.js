@@ -85,6 +85,7 @@ window.ASSET_MANIFEST = {
       { file: "assets/ui/icons/icon-stream.png",     label: "Stream",       opens: "stream" },
       { file: "assets/ui/icons/icon-rgb.png",        label: "RGB",          opens: "rgb" },
       { file: "assets/ui/icons/icon-hangout.png",    label: "Hang Out",     opens: "hangout" },
+      { file: "assets/ui/icons/icon-minigames.png",  label: "Minigames" },
       { file: "assets/ui/icons/icon-trinkets.png",   label: "Trinkets" },
       { file: "assets/ui/icons/icon-xitter.png",     label: "Xitter" },
       { file: "assets/ui/icons/icon-usurp.png",      label: "Usurp" },
@@ -92,6 +93,16 @@ window.ASSET_MANIFEST = {
       { file: "assets/ui/icons/icon-fans.png",       label: "Fans" },
       { file: "assets/ui/icons/icon-halloffame.png", label: "Hall of Fame" },
     ],
+    // The artist's galaxy banana banners on the left and right of the desktop.
+    // width = the art's width in pixels; scale 3 makes them fill the 720-tall screen.
+    // Remove this to go back to the edges of Bill's room.
+    sideBanners: {
+      left: "assets/backgrounds/monitor/banner-night-L.png",
+      right: "assets/backgrounds/monitor/banner-night-R.png",
+      width: 64,
+      scale: 3,
+      fill: "#07050a",
+    },
     // Hang Out: the map of Bill's town (original in art-source/hangout/).
     // Nothing on it is clickable yet.
     hangoutMap: "assets/hangout/dspmap.png",
