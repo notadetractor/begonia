@@ -56,8 +56,10 @@
   }
 
   class Monitor {
-    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig, trinketConfig }) {
+    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig, trinketConfig, khetConfig, playSound }) {
       this.trinketConfig = trinketConfig;
+      this.khetConfig = khetConfig;
+      this.playSound = playSound;
       this.setProps = [];
       this.loadingRows = loadingRows;
       this.billConfig = billConfig;
@@ -88,11 +90,22 @@
       this.stage.style.setProperty("--mon-scale", this.scale);
     }
 
-    async show() {
+    // fadeSeconds > 0: the screen starts black and the desktop fades in,
+    // once everything is built.
+    async show(fadeSeconds = 0) {
       if (!this.built) await this.build();
       this.update();
+      const st = this.stage.style;
+      if (fadeSeconds > 0) { st.transition = "none"; st.opacity = "0"; }
       this.root.hidden = false;
       this.fit();
+      if (fadeSeconds > 0) {
+        void this.stage.offsetWidth; // start the fade from 0
+        st.transition = `opacity ${fadeSeconds}s ease`;
+        st.opacity = "1";
+        await new Promise((r) => setTimeout(r, fadeSeconds * 1000));
+        st.transition = "";
+      }
     }
 
     hide() {
@@ -169,6 +182,15 @@
           });
         },
         onResize: () => this.closet && this.closet.resize(),
+      });
+
+      // Minigames: Khetamari Dentmacy (the only one so far).
+      this.wm.add("minigames", {
+        title: "Minigames - Khetamari Dentmacy", box: place.minigames, state: "closed", minSize: { w: 340, h: 260 },
+        content: (body) => {
+          this.khet = new Khetamari(body, { assets: a, config: this.khetConfig, playSound: this.playSound });
+        },
+        onResize: () => this.khet && this.khet.resize(),
       });
 
       // Hang Out: the town map. Look only for now.

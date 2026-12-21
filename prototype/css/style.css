@@ -812,3 +812,21 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .closet-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .closet-item:disabled { cursor: default; }
 .closet-status { margin: 0; font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); min-height: 1.3em; }
+
+.name-screen .name-card { transition: opacity 0.3s ease; }
+.name-screen.is-leaving .name-card { opacity: 0; }
+
+/* ---------- Khetamari Dentmacy ---------- */
+.mon-body.khet-body { padding: 0; overflow: hidden; }
+.khet-box { position: relative; flex: 1; display: grid; place-items: center; background: #07050a; overflow: hidden; }
+.khet-canvas { grid-area: 1 / 1; image-rendering: pixelated; display: block; touch-action: none; }
+.khet-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.khet-panel {
+  grid-area: 1 / 1; align-self: end; margin-bottom: 8%;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  max-width: 90%; padding: 10px 16px; text-align: center;
+  background: rgba(7, 5, 10, 0.82); box-shadow: 0 0 0 2px var(--win-title);
+}
+.khet-title { margin: 0; font-family: var(--font-pixel); font-size: var(--fs-head); color: #ffd23f; }
+.khet-text { margin: 0; font-size: var(--fs-small); color: #fff; }
+.khet-btn { margin-top: 4px; }

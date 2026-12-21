@@ -72,11 +72,28 @@
       let sharesSoFar = 0;
       let rageGiven = 0;
 
-      for (const row of rows) {
+      // Extra laughs: random Nightbot rows after the first row with a sound.
+      const extra = new Set();
+      const xl = this.cfg.extraLaughs;
+      if (xl && xl.count > 0) {
+        const first = rows.findIndex((r) => r.sound);
+        const bot = (r) => this.cfg.botNames.some((b) => b.toLowerCase() === r.username.toLowerCase());
+        const options = rows.map((r, i) => i).filter((i) => i > first + 1 && !rows[i].sound && bot(rows[i]));
+        for (let n = 0; n < xl.count && options.length; n++) {
+          extra.add(options.splice(Math.floor(Math.random() * options.length), 1)[0]);
+        }
+      }
+
+      for (const [index, row] of rows.entries()) {
         await this.wait(row.after);
         if (row.face) this.scene.setFace(row.face);
 
-        if (row.sound) this.playSound(row.sound);
+        // sound: "seal_laugh" plays now; "seal_laugh@3" plays 3 seconds later.
+        const sound = row.sound || (extra.has(index) ? xl.sound : "");
+        if (sound) {
+          const [name, delay] = sound.split("@");
+          setTimeout(() => this.playSound(name.trim()), (parseFloat(delay) || 0) * 1000);
+        }
         if (row.message) {
           const user = row.username.toLowerCase() === "random"
             ? this.usernames[Math.floor(Math.random() * this.usernames.length)]
@@ -107,6 +124,7 @@
 
       // Make sure he's at exactly 220, then lose it.
       if (this.state.stats.rage < max) view.applyEffect({ rage: max - this.state.stats.rage });
+      await this.wait(this.cfg.lastMessageSeconds || 0);
       await this.meltdown();
     }
 

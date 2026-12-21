@@ -66,6 +66,8 @@ So a perfectly moderated stream gives **+20 Self-Regard**, and an unmoderated on
 | `js/desk-windows.js` | Movable desktop windows: drag, resize, minimize, maximize, close, taskbar and START menu. |
 | `js/rgb-app.js` | RGB: poke and pet Bill (`data/rgb_pokes.csv`). |
 | `js/room-view.js` | Draws Bill's room framed on him, for the Webcam and RGB windows. |
+| `js/trinkets.js` | The Trinkets closet: put trinkets on Bill's set. |
+| `js/khetamari.js` | Khetamari Dentmacy, the minigame (settings in `js/config.js` under `khetamari`). |
 | `js/post-stream.js` | The after-stream: Nightbot keeps posting until Bill hits 220, then the glitch and the end card. |
 | `js/loading-screen.js` | The joke loading screen: Bill on the loading bar. |
 | `js/ui-skin.js` | Applies the window art and the hoof cursor. |
