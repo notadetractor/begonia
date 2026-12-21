@@ -39,6 +39,7 @@
         paranoia: num("paranoia"),
         billLine: rec.bill_line || "",
         face,
+        sound: rec.sound || "",
       });
     }
     problems.forEach((p) => console.warn(p));
@@ -46,7 +47,8 @@
   }
 
   class PostStream {
-    constructor({ config, state, view, scene, usernames }) {
+    constructor({ config, state, view, scene, usernames, playSound }) {
+      this.playSound = playSound || (() => {});
       this.cfg = config;
       this.state = state;
       this.view = view;
@@ -74,6 +76,7 @@
         await this.wait(row.after);
         if (row.face) this.scene.setFace(row.face);
 
+        if (row.sound) this.playSound(row.sound);
         if (row.message) {
           const user = row.username.toLowerCase() === "random"
             ? this.usernames[Math.floor(Math.random() * this.usernames.length)]

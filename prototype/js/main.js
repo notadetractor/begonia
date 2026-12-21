@@ -10,6 +10,7 @@
   //   game.state.apply({ rage: 150 })     to push a stat up
   //   game.state.apply({ selfRegard: -80 }) to push one down
   const music = new StreamMusic(GAME_CONFIG.music, document.getElementById("music-button"));
+  const billSounds = new BillSounds(GAME_CONFIG.billSounds, music);
   renderCredits(document.getElementById("site-footer"), GAME_CONFIG.credits);
   window.game = { state, view, music };
 
@@ -85,12 +86,14 @@
       chatPool: content.chatPool,
       onEvent: (type, data) => {
         if (type === "end") music.stop();
+        if (type === "read") billSounds.onRead(data.chat.category);
         // When the stream ends, play the after-stream instead of the results.
         if (type === "end" && postRows) return startAfterStream();
         view.handle(type, data);
       },
     });
     view.reset();
+    billSounds.reset();
     stream.start();
     music.start();
     lastFrame = performance.now();
@@ -112,6 +115,8 @@
       view,
       scene: view.rig,
       usernames: content.chatPool.usernames,
+      // The sound column: a name like seal_laugh means assets/audio/sfx/seal_laugh.mp3.
+      playSound: (name) => music.playSfx(name.includes("/") ? name : `assets/audio/sfx/${name}.mp3`),
     });
     post.run(postRows);
   }
@@ -135,6 +140,7 @@
     rgbPokes,
     loadingRows,
     billConfig: GAME_CONFIG.bill,
+    trinketConfig: GAME_CONFIG.trinkets,
   });
   monitor.setPlayerName(loadPlayerName());
   view.onPlayAgain = async () => {

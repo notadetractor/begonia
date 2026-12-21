@@ -86,7 +86,7 @@ window.ASSET_MANIFEST = {
       { file: "assets/ui/icons/icon-rgb.png",        label: "RGB",          opens: "rgb" },
       { file: "assets/ui/icons/icon-hangout.png",    label: "Hang Out",     opens: "hangout" },
       { file: "assets/ui/icons/icon-minigames.png",  label: "Minigames" },
-      { file: "assets/ui/icons/icon-trinkets.png",   label: "Trinkets" },
+      { file: "assets/ui/icons/icon-trinkets.png",   label: "Trinkets",     opens: "trinkets" },
       { file: "assets/ui/icons/icon-xitter.png",     label: "Xitter" },
       { file: "assets/ui/icons/icon-usurp.png",      label: "Usurp" },
       { file: "assets/ui/icons/icon-email.png",      label: "Email" },
@@ -114,6 +114,33 @@ window.ASSET_MANIFEST = {
   // The channel picture next to "GoutSydeBill" at the top.
   // crop = [x, y, width, height] of the head art to show; box = the square's size in pixels.
   avatar: { file: "assets/sprites/dsp_head_34_babymouth.png", crop: [20, 9, 24, 26], scale: 2, box: 52 },
+
+  // Trinkets closet (Bill's monitor). Sizes and spots are in art pixels.
+  closet: {
+    background: "assets/closet/closetbg1.png",          // 220x200, the shelves
+    door: "assets/closet/closetdoor.png",               // 5 frames side by side, closed to open
+    doorFrames: 5,
+    doorSeconds: 0.45,
+    shelves: [45, 76, 107, 138],  // y of each shelf's top (trinkets stand on it)
+    shelfSpots: [85, 135],        // x of the middle of each spot on a shelf
+    // Where trinkets stand on Bill's set: the table behind him (y = table top).
+    setSpots: [
+      { x: 200, y: 100 },
+      { x: 223, y: 100 },
+      { x: 247, y: 100 },
+      { x: 271, y: 100 },
+    ],
+    items: [
+      { id: "cologne1", name: "Cologne No. 1", file: "assets/ui/icons/trinket_cologne1.png" },
+      { id: "cologne2", name: "Cologne No. 2", file: "assets/ui/icons/trinket_cologne2.png" },
+      { id: "cologne3", name: "Cologne No. 3", file: "assets/ui/icons/trinket_cologne3.png" },
+      { id: "cologne4", name: "Cologne No. 4", file: "assets/ui/icons/trinket_cologne4.png" },
+      { id: "crown",    name: "Crown",         file: "assets/ui/icons/trinket_crown.png" },
+      { id: "ghost",    name: "Ghost",         file: "assets/ui/icons/trinket_ghost.png" },
+      { id: "rambo",    name: "Rambo",         file: "assets/ui/icons/trinket_rambo.png" },
+      { id: "youtube",  name: "Play Button",   file: "assets/ui/icons/trinket_youtube.png" },
+    ],
+  },
 
   statIcons: {
     crop: [20, 4, 24, 33],

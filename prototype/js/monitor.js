@@ -56,7 +56,9 @@
   }
 
   class Monitor {
-    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig }) {
+    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig, trinketConfig }) {
+      this.trinketConfig = trinketConfig;
+      this.setProps = [];
       this.loadingRows = loadingRows;
       this.billConfig = billConfig;
       this.root = root;
@@ -151,6 +153,24 @@
         onResize: () => this.webcam && this.webcam.resize(),
       });
 
+      // Trinkets: the closet. What's put on the set shows in the Webcam and RGB.
+      this.wm.add("trinkets", {
+        title: "Trinkets", box: place.trinkets, state: "closed", minSize: { w: 260, h: 260 },
+        content: (body) => {
+          this.closet = new TrinketCloset(body, {
+            art: a.closet,
+            config: this.trinketConfig,
+            onChange: (placed) => {
+              this.setProps = placed;
+              for (const v of [this.webcam, this.rgb && this.rgb.view]) {
+                if (v) { v.props = placed; v.draw(); }
+              }
+            },
+          });
+        },
+        onResize: () => this.closet && this.closet.resize(),
+      });
+
       // Hang Out: the town map. Look only for now.
       this.wm.add("hangout", {
         title: "Hang Out", box: place.hangout, state: "closed", minSize: { w: 240, h: 180 },
@@ -186,6 +206,7 @@
         title: "RGB - Robust Game Broadcaster", box: place.rgb, minSize: { w: 300, h: 240 }, state: "closed",
         content: (body) => {
           this.rgb = new RgbApp(body, { assets: a, config: this.rgbConfig, state: this.state, pokes: this.rgbPokes });
+          if (this.rgb.view) this.rgb.view.props = this.setProps;
         },
         onResize: () => this.rgb && this.rgb.resize(),
       });
@@ -322,6 +343,7 @@
         });
       } else {
         this.wm.open(id);
+        if (id === "trinkets" && this.closet) this.closet.openDoor();
       }
     }
 

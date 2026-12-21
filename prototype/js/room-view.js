@@ -88,6 +88,12 @@
       for (const layer of this.art.layers) {
         if (!layer) continue;
         if (layer.bill) {
+          // Trinkets on the set stand behind Bill. Each: { img, x, y } with
+          // x = middle and y = bottom, in room pixels.
+          for (const p of this.props || []) {
+            if (!p.img) continue;
+            ctx.drawImage(p.img, ox + (p.x - Math.floor(p.img.width / 2)) * k, oy + (p.y - p.img.height) * k, p.img.width * k, p.img.height * k);
+          }
           this.drawBill(ox + s.billPosition.x * k, oy + (s.billPosition.y + this.bounce) * k, k);
           behindBill = false;
         } else if (behindBill || this.front) {

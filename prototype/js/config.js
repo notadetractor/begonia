@@ -120,6 +120,28 @@ window.GAME_CONFIG = {
     volume: 0.4,            // 0 to 1
     fadeInSeconds: 2.5,
     fadeOutSeconds: 3,
+    sfxVolume: 0.7,         // sound effects (0 to 1); the SOUND button mutes both
+  },
+
+  // Bill's reaction sounds while he reads chat. When he reads a message of
+  // a type in onReadTypes, there's a chance (0 to 1) he plays one of these.
+  // Each one plays at most maxEach times per stream.
+  billSounds: {
+    onReadTypes: ["detractor"],
+    chance: 0.45,
+    maxEach: 2,
+    minGapSeconds: 5,       // at least this long between two of them
+    sounds: [
+      { file: "assets/audio/sfx/nuh.mp3" },
+      { file: "assets/audio/sfx/hissbuzz.mp3" },
+    ],
+  },
+
+  // Trinkets: the closet on Bill's monitor. Click a trinket to put it on
+  // Bill's set (the table behind him); click it again to put it back.
+  // The art and where things go are in js/assets.js under closet.
+  trinkets: {
+    maxOnSet: 4,
   },
 
   // The small print at the bottom of the page. Each line is its own line.
@@ -176,6 +198,7 @@ window.GAME_CONFIG = {
       stream:  { x: 120, y: 296, w: 500, h: 380 },
       rgb:     { x: 240, y: 70,  w: 560, h: 460 },
       hangout: { x: 180, y: 40,  w: 600, h: 480 },
+      trinkets:{ x: 330, y: 30,  w: 470, h: 520 },
     },
   },
 
