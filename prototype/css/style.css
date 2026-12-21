@@ -830,3 +830,5 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .khet-title { margin: 0; font-family: var(--font-pixel); font-size: var(--fs-head); color: #ffd23f; }
 .khet-text { margin: 0; font-size: var(--fs-small); color: #fff; }
 .khet-btn { margin-top: 4px; }
+
+.skip-btn { letter-spacing: 0.5px; }

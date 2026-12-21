@@ -86,3 +86,8 @@ Files in `assets/` keep the artist's names, and their originals are in `../art-s
 - **Bill's monitor:** desktop icons are in `assets/ui/icons/`, listed with their labels and the window each opens in `js/assets.js` under `monitor`. Stream, Trinkets, Usurp, Fans and Hall of Fame use the artist's trinkets; RGB, Hang Out, Xitter and Email are placeholder icons (`icon_*.png`) for the artist to replace. Apps that aren't built yet open a "Coming soon" window. Window starting positions are in `js/config.js` under `monitor.windows`. Stream types, the day and the Messages text are in `js/config.js` under `monitor`. The side panels are the edges of Bill's room.
 - **Hoof cursor:** `piggycursorC1.png` normally, `piggycursorC2.png` while the mouse button is held. `hotspot` sets the exact pixel that clicks, and `scale` makes it bigger.
 - Pixel art is always scaled by whole numbers (2×, 3×) when there's room, so pixels stay sharp.
+
+
+## Version tags
+
+`index.html` loads every script and the stylesheet with `?v=...` at the end (for example `js/main.js?v=20261221a`). Changing that tag makes browsers download fresh copies instead of mixing old and new files. Claude bumps it with each update.

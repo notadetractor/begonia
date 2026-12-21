@@ -108,7 +108,19 @@
     if (stream.running) requestAnimationFrame(loop);
   }
 
+  // SKIP TO NIGHTBOT: before or during the stream, jump to the after-stream.
+  const skipBtn = document.getElementById("skip-button");
+  skipBtn.addEventListener("click", () => {
+    if (!stream || !stream.running) {
+      const go = document.getElementById("start-button");
+      if (go.disabled) return;   // chat hasn't loaded yet
+      go.click();
+    }
+    if (stream && stream.running) stream.skip();
+  });
+
   function startAfterStream() {
+    skipBtn.hidden = true;
     const post = new PostStream({
       config: GAME_CONFIG.postStream,
       state,
@@ -174,6 +186,7 @@
     await monitor.show(GAME_CONFIG.playerName.fadeSeconds ?? 0.8);
     view.hideAfterStream();
     screen.hidden = true;
+    skipBtn.hidden = true;  // nothing to skip on Bill's monitor
     screen.classList.remove("is-leaving");
   };
   // GO LIVE on the monitor: the Stream window loads forever (see monitor.js).
