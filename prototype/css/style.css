@@ -594,9 +594,11 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   background: #000;
 }
 .mon-stage {
-  position: relative; flex: none;
+  /* Centered on the screen at any size, even when the screen is smaller
+     than the 720-tall desktop (it's then shrunk to fit). */
+  position: absolute; left: 50%; top: 50%; flex: none;
   width: var(--mon-w, 1280px); height: 720px;
-  transform: scale(var(--mon-scale, 1));
+  transform: translate(-50%, -50%) scale(var(--mon-scale, 1));
   background: #000;
   /* Window art at 2x here, smaller than the main game window. */
   --ui-px: 2px;
