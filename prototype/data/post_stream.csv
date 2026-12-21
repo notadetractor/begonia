@@ -1,6 +1,6 @@
 ﻿after,username,message,rage,paranoia,bill_line,bill_face,sound,notes
 1.5,,,,,Okay. Time to adjourn.,smug,,"Bill thinks he ended the stream. He did not. (""time to adjourn"": your notes)"
-3,Nightbot,Hello Bill! We're making a game about you!,2,,,neutral,seal_laugh,
+3,Nightbot,Hello Bill! We're making a game about you!,2,,,neutral,seal_laugh@3,
 2,random,LMAOOO,,,,,,"""random"" = a random chatter name from chat_usernames.csv"
 2,Nightbot,Hopefully that doesn't make you paranoid.,2,15,...What? Who's typing that?,angry,,
 3.5,Nightbot,"In the game, you're one of Bill's viewers. A loyal Dent...",3,,,angry,,Main idea from your notes

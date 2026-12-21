@@ -45,6 +45,7 @@
       this.status.setAttribute("aria-live", "polite");
       body.append(this.box, this.status);
       this.ctx = this.canvas.getContext("2d");
+      if (window.ResizeObserver) new ResizeObserver(() => this.resize()).observe(this.box);
       this.load();
     }
 
@@ -136,8 +137,10 @@
     resize() {
       if (!this.ready || !this.bg) return;
       const W = this.bg.width, H = this.bg.height;
-      const r = this.box.getBoundingClientRect();
-      const fit = Math.min(r.width / W, r.height / H);
+      // Layout size, not on-screen size (the monitor is zoomed to fit the screen).
+      const bw = this.box.clientWidth, bh = this.box.clientHeight;
+      if (!bw || !bh) return;
+      const fit = Math.min(bw / W, bh / H);
       this.k = fit >= 1 ? Math.floor(fit) : fit;
       this.canvas.width = Math.max(1, Math.round(W * this.k));
       this.canvas.height = Math.max(1, Math.round(H * this.k));

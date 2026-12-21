@@ -141,17 +141,40 @@
     loadingRows,
     billConfig: GAME_CONFIG.bill,
     trinketConfig: GAME_CONFIG.trinkets,
+    khetConfig: GAME_CONFIG.khetamari,
+    playSound: (file) => music.playSfx(file),
   });
+
+  window.game.monitor = monitor;
+
+  // Bill's sounds every few clicks on his monitor (config: monitorSounds).
+  {
+    const ms = GAME_CONFIG.monitorSounds;
+    let clicks = 0;
+    document.getElementById("monitor").addEventListener("pointerdown", (e) => {
+      if (!ms || !ms.sounds.length || e.target.closest(".khet-box")) return;
+      clicks++;
+      if (clicks % ms.everyClicks !== 0) return;
+      music.playSfx(ms.sounds[Math.floor(Math.random() * ms.sounds.length)], ms.volume);
+    });
+  }
   monitor.setPlayerName(loadPlayerName());
   view.onPlayAgain = async () => {
     // Ask for the player's sock account name before Bill's monitor.
     const name = await askPlayerName(GAME_CONFIG.playerName, loadPlayerName());
     monitor.setPlayerName(name);
-    view.hideAfterStream();
     state.apply(Object.fromEntries(
       Object.entries(GAME_CONFIG.startingStats).map(([k, v]) => [k, v - state.stats[k]])
     ));
-    await monitor.show();
+    // The name box fades away on black, then the monitor fades in over it.
+    // Only then is the stream screen behind it reset, so nothing flashes.
+    const screen = document.getElementById("name-screen");
+    screen.classList.add("is-leaving");
+    await new Promise((r) => setTimeout(r, 350));
+    await monitor.show(GAME_CONFIG.playerName.fadeSeconds ?? 0.8);
+    view.hideAfterStream();
+    screen.hidden = true;
+    screen.classList.remove("is-leaving");
   };
   // GO LIVE on the monitor: the Stream window loads forever (see monitor.js).
   monitor.onGoLive = () => music.stop();
@@ -178,8 +201,7 @@
         let name = input.value.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_]/g, "").slice(0, cfg.maxLength);
         if (!name) name = cfg.placeholder;
         try { localStorage.setItem("playerName", name); } catch (err) { /* no storage here */ }
-        screen.hidden = true;
-        resolve(name);
+        resolve(name); // the screen stays black until the monitor has faded in
       };
     });
   }

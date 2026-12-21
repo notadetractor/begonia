@@ -85,7 +85,7 @@ window.ASSET_MANIFEST = {
       { file: "assets/ui/icons/icon-stream.png",     label: "Stream",       opens: "stream" },
       { file: "assets/ui/icons/icon-rgb.png",        label: "RGB",          opens: "rgb" },
       { file: "assets/ui/icons/icon-hangout.png",    label: "Hang Out",     opens: "hangout" },
-      { file: "assets/ui/icons/icon-minigames.png",  label: "Minigames" },
+      { file: "assets/ui/icons/icon-minigames.png",  label: "Minigames",    opens: "minigames" },
       { file: "assets/ui/icons/icon-trinkets.png",   label: "Trinkets",     opens: "trinkets" },
       { file: "assets/ui/icons/icon-xitter.png",     label: "Xitter" },
       { file: "assets/ui/icons/icon-usurp.png",      label: "Usurp" },
@@ -114,6 +114,14 @@ window.ASSET_MANIFEST = {
   // The channel picture next to "GoutSydeBill" at the top.
   // crop = [x, y, width, height] of the head art to show; box = the square's size in pixels.
   avatar: { file: "assets/sprites/dsp_head_34_babymouth.png", crop: [20, 9, 24, 26], scale: 2, box: 52 },
+
+  // Khetamari Dentmacy sprites (placeholders; originals in art-source/minigames/khetamari/).
+  khetamari: {
+    left: "assets/minigames/khetamari/khet_left.png",
+    right: "assets/minigames/khetamari/khet_right.png",
+    chompLeft: "assets/minigames/khetamari/khet_chomp_left.png",
+    chompRight: "assets/minigames/khetamari/khet_chomp_right.png",
+  },
 
   // Trinkets closet (Bill's monitor). Sizes and spots are in art pixels.
   closet: {

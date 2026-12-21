@@ -70,18 +70,18 @@ window.GAME_CONFIG = {
   chatMix: {
     dent: {
       count: 10,
-      onRead:   { selfRegard: +2 },
-      onDelete: { paranoia: +3 },          // "why are my mods deleting my fans?"
+      onRead:   { selfRegard: +3, rage: -1 },          // praise calms him down a little
+      onDelete: { paranoia: +4, selfRegard: -1 },      // "why are my mods deleting my fans?"
     },
     neutral: {
       count: 12,
-      onRead:   {},
-      onDelete: {},
+      onRead:   { selfRegard: +1, paranoia: +1 },      // attention is nice... but why are they asking that?
+      onDelete: { paranoia: +1 },
     },
     detractor: {
       count: 6,
-      onRead:   { selfRegard: -5, rage: +4, paranoia: +3 },
-      onDelete: {},
+      onRead:   { selfRegard: -6, rage: +5, paranoia: +3 },
+      onDelete: { rage: -1 },                          // one less troll
     },
   },
 
@@ -97,8 +97,12 @@ window.GAME_CONFIG = {
     enabled: true,            // false = show the normal results screen instead
     file: "data/post_stream.csv",
     botNames: ["Nightbot"],   // usernames shown as bots (BOT tag, green)
+    // Extra laughs at random Nightbot messages (after the first sound in the csv).
+    // count: 0 = none, so the seal laugh plays just once.
+    extraLaughs: { count: 0, sound: "seal_laugh" },
     zoom: 3,                  // at 220 the camera zooms this much onto his face
     zoomSeconds: 0.5,         // how fast it zooms
+    lastMessageSeconds: 2.5,  // extra time to read the last message before he snaps
     insaneSeconds: 1.8,       // how long his insane face shows before the glitch
     glitchSeconds: 3.5,       // how long the glitch builds up
     fadeSeconds: 1.5,         // fade to black
@@ -137,6 +141,130 @@ window.GAME_CONFIG = {
     ],
   },
 
+  // Bill's sounds when you click around his monitor: one plays every
+  // everyClicks clicks (picked at random from sounds). Clicks inside the
+  // minigame don't count.
+  monitorSounds: {
+    everyClicks: 6,
+    volume: 0.6,
+    sounds: ["assets/audio/sfx/nuh.mp3", "assets/audio/sfx/hissbuzz.mp3"],
+  },
+
+  // Khetamari Dentmacy: the minigame behind the Minigames icon.
+  // Sizes are in "cm" (Khet's radius). She can eat anything up to eatRatio x
+  // her size; each bite makes her grow (growth: bigger = faster).
+  // Each item line scatters count copies, sized between min and max.
+  khetamari: {
+    title: "Khetamari Dentmacy",
+    intro: ["Khet is hungry. Roll around and eat everything smaller than her.", "Arrow keys or WASD, or hold the mouse on the game. Reach the goal size before time runs out!"],
+    winTitle: "Khet ate everything.",
+    winText: "Even the galaxy banana is a little worried.",
+    clearSound: "",         // a sound when a level is cleared ("" = none)
+    speed: 60,
+    khetScreenSize: 0.07,   // how big Khet looks on screen (the camera zooms out as she grows)
+    eatRatio: 0.8,
+    growth: 0.5,
+    levels: [
+      {
+        name: "Bill's Office",
+        background: "room", backgroundScale: 1,
+        startSize: 5, goal: 18, seconds: 60,
+        items: [
+        { file: "assets/ui/icons/trinket_cologne1.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_cologne2.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_cologne3.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_cologne4.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_crown.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_ghost.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_rambo.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/trinket_youtube.png", count: 5, min: 2, max: 8 },
+        { file: "assets/ui/icons/icon-email.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-fans.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-halloffame.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-hangout.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-minigames.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-rgb.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-trinkets.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-usurp.png", count: 2, min: 3, max: 10 },
+        { file: "assets/ui/icons/icon-xitter.png", count: 2, min: 3, max: 10 },
+        { file: "assets/sprites/dsp_head_front_angry.png", crop: [20, 4, 24, 33], count: 1, min: 12, max: 18 },
+        { file: "assets/sprites/dsp_head_front_grin.png", crop: [20, 4, 24, 33], count: 1, min: 12, max: 18 },
+        { file: "assets/sprites/dsp_head_front_joy.png", crop: [20, 4, 24, 33], count: 1, min: 12, max: 18 },
+        ],
+      },
+      {
+        name: "Hang Out",
+        background: "assets/hangout/dspmap.png", backgroundScale: 2,
+        startSize: 12, goal: 40, seconds: 75,
+        items: [
+        { file: "assets/ui/icons/trinket_cologne1.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_cologne2.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_cologne3.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_cologne4.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_crown.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_ghost.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_rambo.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/trinket_youtube.png", count: 3, min: 4, max: 10 },
+        { file: "assets/ui/icons/icon-email.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-fans.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-halloffame.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-hangout.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-minigames.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-rgb.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-trinkets.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-usurp.png", count: 2, min: 6, max: 14 },
+        { file: "assets/ui/icons/icon-xitter.png", count: 2, min: 6, max: 14 },
+        { file: "assets/hangout/buildings/buildings1.png", count: 6, min: 10, max: 30 },
+        { file: "assets/hangout/buildings/buildings2.png", count: 6, min: 10, max: 30 },
+        { file: "assets/hangout/buildings/buildings3.png", count: 6, min: 10, max: 30 },
+        { file: "assets/hangout/buildings/buildings4.png", count: 6, min: 10, max: 30 },
+        { file: "assets/hangout/buildings/buildings5.png", count: 6, min: 10, max: 30 },
+        { file: "assets/sprites/dsp_head_front_angry.png", crop: [20, 4, 24, 33], count: 1, min: 18, max: 30 },
+        { file: "assets/sprites/dsp_head_front_grin.png", crop: [20, 4, 24, 33], count: 1, min: 18, max: 30 },
+        { file: "assets/sprites/dsp_head_front_joy.png", crop: [20, 4, 24, 33], count: 1, min: 18, max: 30 },
+        { file: "assets/sprites/dsp_head_front_raging.png", crop: [20, 4, 24, 33], count: 1, min: 18, max: 30 },
+        ],
+      },
+      {
+        name: "Galaxy Banana",
+        worldWidth: 900, worldHeight: 720, stars: 320,
+        banners: ["assets/backgrounds/monitor/banner-night-L.png", "assets/backgrounds/monitor/banner-night-R.png"],
+        bannerScale: 3,
+        startSize: 20, goal: 65, seconds: 100,
+        items: [
+        { file: "assets/ui/icons/trinket_cologne1.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_cologne2.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_cologne3.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_cologne4.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_crown.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_ghost.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_rambo.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/trinket_youtube.png", count: 5, min: 8, max: 16 },
+        { file: "assets/ui/icons/icon-email.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-fans.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-halloffame.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-hangout.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-minigames.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-rgb.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-trinkets.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-usurp.png", count: 4, min: 10, max: 22 },
+        { file: "assets/ui/icons/icon-xitter.png", count: 4, min: 10, max: 22 },
+        { file: "assets/hangout/buildings/buildings1.png", count: 4, min: 18, max: 45 },
+        { file: "assets/hangout/buildings/buildings2.png", count: 4, min: 18, max: 45 },
+        { file: "assets/hangout/buildings/buildings3.png", count: 4, min: 18, max: 45 },
+        { file: "assets/hangout/buildings/buildings4.png", count: 4, min: 18, max: 45 },
+        { file: "assets/hangout/buildings/buildings5.png", count: 4, min: 18, max: 45 },
+        { file: "assets/sprites/dsp_head_front_angry.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        { file: "assets/sprites/dsp_head_front_grin.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        { file: "assets/sprites/dsp_head_front_joy.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        { file: "assets/sprites/dsp_head_front_raging.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        { file: "assets/sprites/dsp_head_front_smug.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        { file: "assets/sprites/dsp_head_front_yelling.png", crop: [20, 4, 24, 33], count: 1, min: 25, max: 50 },
+        ],
+      },
+    ],
+  },
+
   // Trinkets: the closet on Bill's monitor. Click a trinket to put it on
   // Bill's set (the table behind him); click it again to put it back.
   // The art and where things go are in js/assets.js under closet.
@@ -159,6 +287,7 @@ window.GAME_CONFIG = {
     placeholder: "TotallyNotADetractor",
     button: "Log in",
     maxLength: 20,
+    fadeSeconds: 0.8,       // how long Bill's monitor takes to fade in after
   },
 
   // Chatters with their own messages (rows in chat_messages.csv with their
@@ -199,6 +328,7 @@ window.GAME_CONFIG = {
       rgb:     { x: 240, y: 70,  w: 560, h: 460 },
       hangout: { x: 180, y: 40,  w: 600, h: 480 },
       trinkets:{ x: 330, y: 30,  w: 470, h: 520 },
+      minigames:{ x: 150, y: 30, w: 680, h: 476 },
     },
   },
 
