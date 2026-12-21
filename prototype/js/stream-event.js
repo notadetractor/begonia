@@ -196,6 +196,15 @@
       return true;
     }
 
+    // Skip to the end: unread messages are dropped (not read), then the
+    // stream ends as usual, which starts the after-stream.
+    skip() {
+      if (!this.running) return;
+      for (const chat of this.chats) if (chat.status === "queued") chat.status = "skipped";
+      this.running = false;
+      this.emit("end", this.results);
+    }
+
     finish() {
       // Anything Bill hasn't read yet gets read now, so totals stay predictable.
       for (const chat of this.chats) {
