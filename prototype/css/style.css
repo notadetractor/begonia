@@ -801,3 +801,14 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
   94% { transform: translate(2px, 0) skewX(-6deg); }
 }
 @media (prefers-reduced-motion: reduce) { .mon-glitched-text { animation: none; } }
+
+/* ---------- Trinkets closet ---------- */
+.mon-body.closet-body { padding: 6px; gap: 6px; overflow: hidden; }
+.closet-box { position: relative; flex: 1; min-height: 120px; display: grid; place-items: center; background: #000; box-shadow: 0 0 0 2px var(--win-dark); }
+.closet-canvas { grid-area: 1 / 1; image-rendering: pixelated; display: block; }
+.closet-buttons { grid-area: 1 / 1; position: relative; }
+.closet-item { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.closet-item:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--accent); }
+.closet-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.closet-item:disabled { cursor: default; }
+.closet-status { margin: 0; font-family: var(--font-pixel); font-size: var(--fs-small); color: var(--muted); min-height: 1.3em; }
