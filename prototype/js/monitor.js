@@ -57,9 +57,10 @@
   }
 
   class Monitor {
-    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig, trinketConfig, khetConfig, playSound }) {
+    constructor(root, { config, assets, state, rgbConfig, rgbPokes, loadingRows, billConfig, trinketConfig, khetConfig, roachConfig, playSound }) {
       this.trinketConfig = trinketConfig;
       this.khetConfig = khetConfig;
+      this.roachConfig = roachConfig;
       this.playSound = playSound;
       this.setProps = [];
       this.loadingRows = loadingRows;
@@ -199,11 +200,9 @@
 
       // Minigames: Khetamari Dentmacy (the only one so far).
       this.wm.add("minigames", {
-        title: "Minigames - Khetamari Dentmacy", box: place.minigames, state: "closed", minSize: { w: 340, h: 260 },
-        content: (body) => {
-          this.khet = new Khetamari(body, { assets: a, config: this.khetConfig, playSound: this.playSound });
-        },
-        onResize: () => this.khet && this.khet.resize(),
+        title: "Minigames", box: place.minigames, state: "closed", minSize: { w: 340, h: 260 },
+        content: (body) => { this.gamesBody = body; this.showGameMenu(); },
+        onResize: () => this.game && this.game.resize(),
       });
 
       // Hang Out: the town map. Look only for now.
@@ -349,6 +348,61 @@
         });
       }
       if (this.onGoLive) this.onGoLive(type, title);
+    }
+
+    // ---------- Minigames: a menu, then the picked game ----------
+    gameUnlocked(g) {
+      if (!g.locked) return true;
+      if (this.unlocked && this.unlocked[g.id]) return true;
+      // A secret: add ?<unlock> to the page's address (e.g. ?khetamari).
+      return new URLSearchParams(location.search).has(g.unlock);
+    }
+
+    showGameMenu() {
+      if (this.game) { this.game.destroy(); this.game = null; }
+      const body = this.gamesBody;
+      body.replaceChildren();
+      body.className = body.className.replace(/\bkhet-body\b/, "").trim();
+      body.classList.add("games-menu");
+      this.wm.setTitle("minigames", "Minigames");
+      body.appendChild(el("h2", "games-title", "Minigames"));
+      const list = el("div", "games-list");
+      for (const g of this.cfg.minigames) {
+        const open = this.gameUnlocked(g);
+        const b = el("button", `games-item${open ? "" : " is-locked"}`);
+        b.type = "button";
+        b.disabled = !open;
+        b.append(el("span", "games-name", g.name), el("span", "games-sub", open ? g.blurb : g.lockedText));
+        b.addEventListener("click", () => this.startGame(g));
+        list.appendChild(b);
+      }
+      body.appendChild(list);
+      // Typing the secret word while this menu is open unlocks a locked game.
+      this.typed = "";
+      if (!this.typingHooked) {
+        this.typingHooked = true;
+        window.addEventListener("keydown", (e) => {
+          if (!this.gamesBody || !this.gamesBody.classList.contains("games-menu") || this.gamesBody.offsetParent === null) return;
+          if (e.key.length !== 1) return;
+          this.typed = (this.typed + e.key.toLowerCase()).slice(-20);
+          for (const g of this.cfg.minigames) {
+            if (g.locked && g.secret && this.typed.endsWith(g.secret) && !(this.unlocked || {})[g.id]) {
+              this.unlocked = { ...(this.unlocked || {}), [g.id]: true };
+              this.showGameMenu();
+            }
+          }
+        });
+      }
+    }
+
+    startGame(g) {
+      const body = this.gamesBody;
+      body.replaceChildren();
+      body.classList.remove("games-menu");
+      this.wm.setTitle("minigames", `Minigames - ${g.name}`);
+      const opts = { assets: this.assets, playSound: this.playSound, onMenu: () => this.showGameMenu() };
+      if (g.id === "roach") this.game = new RoachEndurers(body, { ...opts, config: this.roachConfig });
+      if (g.id === "khetamari") this.game = new Khetamari(body, { ...opts, config: this.khetConfig });
     }
 
     // Opens an app's window, or a "Coming soon" window for apps not built yet.
