@@ -114,7 +114,7 @@
     async load() {
       const a = this.assets;
       const faces = this.cfg.faces;
-      const files = new Set([...Object.values(faces), this.cfg.body]);
+      const files = new Set([...Object.values(faces), this.cfg.body, ...this.cfg.roach.sprites, ...this.cfg.bigRoach.sprites]);
       const banners = ["assets/backgrounds/monitor/banner-night-L.png", "assets/backgrounds/monitor/banner-night-R.png"];
       for (const bg of this.cfg.backgrounds) if (bg.image && bg.image !== "room" && bg.image !== "galaxy") files.add(bg.image);
       for (const b of banners) files.add(b);
@@ -216,7 +216,7 @@
     pause() {
       this.mode = "pause";
       this.keys.clear();
-      this.setPanel("Paused", [`Survived ${fmt(this.time)} · ${this.kills} roaches`], [["RESUME", () => this.resume()], ["QUIT", () => this.showTitle()]]);
+      this.setPanel("Paused", [`Survived ${fmt(this.time)} · ${this.kills} ${this.cfg.killWord}`], [["RESUME", () => this.resume()], ["QUIT", () => this.showTitle()]]);
     }
 
     resume() {
@@ -263,7 +263,7 @@
       this.mode = won ? "won" : "lost";
       this.keys.clear();
       const c = this.cfg;
-      const lines = [`Survived ${fmt(this.time)} · ${this.kills} roaches squashed · level ${this.level}`];
+      const lines = [`Survived ${fmt(this.time)} · ${this.kills} ${this.cfg.killWord} · level ${this.level}`];
       this.setPanel(won ? c.winTitle : c.loseTitle, [won ? c.winText : c.loseText, ...lines], [["PLAY AGAIN", () => this.start()], ...this.menuButton()]);
     }
 
@@ -449,7 +449,10 @@
       const y = clamp(p.y + Math.sin(a) * dist, 4, this.worldH - 4);
       const def = big ? c.bigRoach : c.roach;
       const toughen = 1 + (this.time / c.seconds) * c.roach.toughenOverTime;
-      this.enemies.push({ x, y, r: big ? 8 : 4, size: big ? 2 : 1, hp: def.hp * toughen, speed: rand(def.speedMin, def.speedMax), damage: def.damage, xp: def.xp, anim: Math.random() * 2, hit: 0, flip: false });
+      // Each one is a random trinket from the list (js/config.js).
+      const img = this.images[def.sprites[Math.floor(Math.random() * def.sprites.length)]];
+      const r = img ? Math.max(3, Math.round(Math.max(img.width, img.height) / 2) - 2) : 4;
+      this.enemies.push({ x, y, r, img, hp: def.hp * toughen, speed: rand(def.speedMin, def.speedMax), damage: def.damage, xp: def.xp, anim: Math.random() * 2, hit: 0, flip: false });
     }
 
     damage(e, amount) {
@@ -506,13 +509,13 @@
       }
       for (const g of this.gems) ctx.drawImage(GEM, Math.round(g.x) - 1, Math.round(g.y) - 1);
       for (const e of this.enemies) {
-        const img = ROACH_FRAMES[Math.floor(e.anim) % 2];
-        const w = img.width * e.size, h = img.height * e.size;
+        const img = e.img || ROACH_FRAMES[Math.floor(e.anim) % 2];
+        const bob = Math.floor(e.anim) % 2;   // a little hop as they chase
         ctx.save();
-        ctx.translate(Math.round(e.x), Math.round(e.y));
+        ctx.translate(Math.round(e.x), Math.round(e.y) - bob);
         if (e.flip) ctx.scale(-1, 1);
         if (e.hit > 0) ctx.globalAlpha = 0.5;
-        ctx.drawImage(img, -Math.floor(w / 2), -Math.floor(h / 2), w, h);
+        ctx.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2));
         ctx.restore();
       }
       // Bill: body and head, flipped to face where he's going; blinks when hit.
@@ -554,7 +557,7 @@
       ctx.fillText(`LV ${this.level}`, 70, 2);
       const t = `${fmt(this.time)} / ${fmt(c.seconds)}`;
       ctx.fillText(t, Math.round(VIEW_W / 2 - ctx.measureText(t).width / 2), 2);
-      const k = `${this.kills} roaches`;
+      const k = `${this.kills} ${this.cfg.killWord}`;
       ctx.fillText(k, Math.round(VIEW_W - 4 - ctx.measureText(k).width), 2);
       // XP bar along the bottom.
       ctx.fillStyle = "rgba(7,5,10,0.75)";
@@ -570,10 +573,11 @@
       const t = performance.now() / 1000;
       if (bodyImg) ctx.drawImage(bodyImg, VIEW_W / 2 - 32, 8 + Math.round(Math.sin(t * 3) * 2));
       if (head) ctx.drawImage(head, VIEW_W / 2 - 32, 8 + Math.round(Math.sin(t * 3) * 2));
+      const sprites = this.cfg.roach.sprites.map((f) => this.images && this.images[f]).filter(Boolean);
       for (let i = 0; i < 9; i++) {
-        const img = ROACH_FRAMES[Math.floor(t * 8 + i) % 2];
+        const img = sprites.length ? sprites[i % sprites.length] : ROACH_FRAMES[Math.floor(t * 8 + i) % 2];
         const a = t * 0.8 + (i / 9) * Math.PI * 2;
-        ctx.drawImage(img, Math.round(VIEW_W / 2 + Math.cos(a) * 70 - 4), Math.round(40 + Math.sin(a) * 28 - 2));
+        ctx.drawImage(img, Math.round(VIEW_W / 2 + Math.cos(a) * 80 - img.width / 2), Math.round(42 + Math.sin(a) * 30 - img.height / 2));
       }
     }
   }

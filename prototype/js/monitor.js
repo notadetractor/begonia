@@ -157,6 +157,8 @@
       const icons = el("div", "mon-icons");
       for (const icon of a.monitor.icons) {
         const item = el("button", "mon-icon");
+        // Apps that work get a soft glow (monitor.highlightWorking in config).
+        if (icon.opens && this.cfg.highlightWorking !== false) item.classList.add("is-live");
         item.type = "button";
         const pic = el("span", "mon-icon-pic");
         pic.appendChild(pixelIcon(icon.file, ICON_BOX, a.monitor.iconScale));

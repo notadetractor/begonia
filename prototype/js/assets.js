@@ -127,7 +127,10 @@ window.ASSET_MANIFEST = {
   closet: {
     background: "assets/closet/closetbg1.png",          // 220x200, the shelves
     door: "assets/closet/closetdoor.png",               // 5 frames side by side, closed to open
-    doorFrames: 5,
+    // The door sheet is a grid of 220x200 frames: [column, row] of each frame.
+    doorFrameSize: [220, 200],
+    doorOpenFrames: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],   // closed -> open
+    doorCloseFrames: [[0, 1], [1, 1], [2, 1], [0, 0]],          // open -> closed
     doorSeconds: 0.45,
     shelves: [45, 76, 107, 138],  // y of each shelf's top (trinkets stand on it)
     shelfSpots: [85, 135],        // x of the middle of each spot on a shelf

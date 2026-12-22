@@ -43,7 +43,13 @@
       this.box.append(this.canvas, this.buttons);
       this.status = el("p", "closet-status");
       this.status.setAttribute("aria-live", "polite");
-      body.append(this.box, this.status);
+      this.closeBtn = el("button", "btn closet-close", "CLOSE DOORS");
+      this.closeBtn.type = "button";
+      this.closeBtn.hidden = true;
+      this.closeBtn.addEventListener("click", () => this.shutDoor());
+      const foot = el("div", "closet-foot");
+      foot.append(this.status, this.closeBtn);
+      body.append(this.box, foot);
       this.ctx = this.canvas.getContext("2d");
       if (window.ResizeObserver) new ResizeObserver(() => this.resize()).observe(this.box);
       this.load();
@@ -74,45 +80,67 @@
       this.closeDoor();
     }
 
-    // Closed again every time the window opens; click the doors to open.
+    // Closed again (instantly) every time the window opens.
     closeDoor() {
       if (!this.ready) return;
       cancelAnimationFrame(this.raf);
-      this.doorFrame = 0;
+      this.frame = this.art.doorOpenFrames[0];
       this.isOpen = false;
       this.doorBtn.hidden = false;
+      this.closeBtn.hidden = true;
       this.setButtonsEnabled(false);
       this.message = "";
       this.draw();
+    }
+
+    // Plays a list of door frames over doorSeconds, then calls done.
+    animateDoor(frames, done) {
+      cancelAnimationFrame(this.raf);
+      const total = this.art.doorSeconds || 0.4;
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let start = null;
+      const step = (now) => {
+        if (start === null) start = now;
+        const t = reduce ? total : (now - start) / 1000;
+        this.frame = frames[Math.min(frames.length - 1, Math.floor((t / total) * frames.length))];
+        this.draw();
+        if (t < total) this.raf = requestAnimationFrame(step);
+        else { this.frame = frames[frames.length - 1]; this.draw(); done(); }
+      };
+      this.raf = requestAnimationFrame(step);
+    }
+
+    // Click the doors: they swing open.
+    openDoor() {
+      if (!this.ready || this.isOpen) return;
+      this.isOpen = true;
+      this.doorBtn.hidden = true;
+      this.setButtonsEnabled(false);
+      this.animateDoor(this.art.doorOpenFrames, () => {
+        this.setButtonsEnabled(true);
+        this.closeBtn.hidden = false;
+        if (this.items[0]) this.items[0].button.focus({ preventScroll: true });
+      });
+    }
+
+    // The CLOSE button: the doors swing shut.
+    shutDoor() {
+      if (!this.ready || !this.isOpen) return;
+      this.isOpen = false;
+      this.closeBtn.hidden = true;
+      this.setButtonsEnabled(false);
+      this.message = "";
+      this.animateDoor(this.art.doorCloseFrames, () => {
+        this.doorBtn.hidden = false;
+        this.doorBtn.focus({ preventScroll: true });
+        this.draw();
+      });
     }
 
     // Shelf spots go left to right, top shelf first.
     shelfSpot(i) {
       const per = this.art.shelfSpots.length;
       return { x: this.art.shelfSpots[i % per], y: this.art.shelves[Math.floor(i / per)] ?? this.art.shelves[this.art.shelves.length - 1] };
-    }
-
-    // The door swings open every time the window opens.
-    openDoor() {
-      if (!this.ready || this.isOpen) return;
-      this.isOpen = true;
-      this.doorBtn.hidden = true;
-      cancelAnimationFrame(this.raf);
-      const frames = this.art.doorFrames || 1;
-      const total = this.art.doorSeconds || 0.4;
-      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let start = null;
-      this.setButtonsEnabled(false);
-      const step = (now) => {
-        if (start === null) start = now;
-        const t = reduce ? total : (now - start) / 1000;
-        this.doorFrame = Math.min(frames - 1, Math.floor((t / total) * frames));
-        this.draw();
-        if (t < total) this.raf = requestAnimationFrame(step);
-        else { this.doorFrame = frames - 1; this.draw(); this.setButtonsEnabled(true); if (this.items[0]) this.items[0].button.focus({ preventScroll: true }); }
-      };
-      this.doorFrame = 0;
-      this.raf = requestAnimationFrame(step);
     }
 
     setButtonsEnabled(on) {
@@ -204,11 +232,10 @@
         it.button.setAttribute("aria-label", out ? `${it.name} (on Bill's set). Put it back.` : `${it.name}. Put it on Bill's set.`);
         it.button.title = it.name;
       }
-      if (this.door) {
-        const frames = this.art.doorFrames || 1;
-        const fw = this.door.width / frames;
-        const f = this.doorFrame ?? frames - 1;
-        ctx.drawImage(this.door, f * fw, 0, fw, this.door.height, 0, 0, fw * k, this.door.height * k);
+      if (this.door && this.frame) {
+        const [fw, fh] = this.art.doorFrameSize;
+        const [col, row] = this.frame;
+        ctx.drawImage(this.door, col * fw, row * fh, fw, fh, 0, 0, fw * k, fh * k);
       }
       this.updateStatus();
     }

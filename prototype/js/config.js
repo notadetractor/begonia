@@ -168,11 +168,12 @@ window.GAME_CONFIG = {
   // own (spit at first); survive for seconds. Upgrades come at each level.
   roachEndurers: {
     title: "Roach Endurers",
-    intro: ["The roaches are coming for Bill. Move to survive; he spits on his own.", "Arrow keys or WASD, or hold the mouse. Pick up the blue drops to level up. Esc pauses."],
+    intro: ["Bill's colognes and trinkets have turned on him. Move to survive; he spits on his own.", "Arrow keys or WASD, or hold the mouse. Pick up the blue drops to level up. Esc pauses."],
     winTitle: "Bill endured!",
-    winText: "The roaches retreat. For now.",
-    loseTitle: "The roaches won.",
-    loseText: "Bill has been overrun.",
+    winText: "The swarm retreats. For now.",
+    loseTitle: "The swarm won.",
+    loseText: "Bill has been overrun by his own stuff.",
+    killWord: "squashed",
     seconds: 180,
     body: "assets/sprites/dsp_body_front.png",
     faces: {
@@ -185,8 +186,12 @@ window.GAME_CONFIG = {
     spit: { damage: 10, every: 0.75, speed: 170 },
     snort: { damage: 7, every: 3, count: 6, speed: 120 },
     cough: { damage: 5, radius: 26 },
-    roach: { hp: 9, speedMin: 20, speedMax: 34, damage: 4, xp: 1, toughenOverTime: 2 },
-    bigRoach: { hp: 45, speedMin: 16, speedMax: 24, damage: 14, xp: 5, after: 60, chance: 0.08 },
+    // The swarm: each enemy is a random picture from sprites.
+    roach: { hp: 9, speedMin: 20, speedMax: 34, damage: 4, xp: 1, toughenOverTime: 2,
+      sprites: ["assets/ui/icons/trinket_cologne1.png", "assets/ui/icons/trinket_cologne2.png", "assets/ui/icons/trinket_cologne3.png", "assets/ui/icons/trinket_cologne4.png", "assets/ui/icons/trinket_ghost.png", "assets/ui/icons/trinket_youtube.png"] },
+    // Bigger, tougher ones that show up after a while.
+    bigRoach: { hp: 45, speedMin: 16, speedMax: 24, damage: 14, xp: 5, after: 60, chance: 0.08,
+      sprites: ["assets/ui/icons/trinket_rambo.png", "assets/ui/icons/trinket_crown.png"] },
     spawn: { startPerSecond: 0.6, endPerSecond: 5, max: 180 },
     swarms: [60, 120, 165],   // seconds when a ring of roaches surrounds Bill
     swarmSize: 36,
@@ -386,6 +391,8 @@ window.GAME_CONFIG = {
     // pixel is crisp and the same size, with black edges around it if needed.
     // false: it always fills the screen, but pixels can look uneven.
     pixelPerfect: true,
+    // true: desktop icons that open something get a soft, slow glow.
+    highlightWorking: true,
     // The Minigames menu. locked: true shows lockedText and can't be played,
     // unless you add ?<unlock> to the page address (like ?khetamari) or type
     // the secret word while the menu is open.
