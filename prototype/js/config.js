@@ -341,11 +341,10 @@ window.GAME_CONFIG = {
   // The small print at the bottom of the page. Each line is its own line.
   // Links: write [text](https://address).
   credits: [
-    "Music: Sometimes Cats Just Barf (Instrumental) by [The Misery Merchant](https://www.youtube.com/watch?v=CA467zI9SE0), used with permission.",
+    "Music: Sometimes Cats Just Barf (Instrumental) by The Misery Merchant, used with permission.",
     "No, I'm Not a Detractor is a fan-made parody. GoutSydeBill is a fictional character.",
-    "Contact: [lazybeggaroverload@gmail.com](mailto:lazybeggaroverload@gmail.com)",
     "All art is human-made. AI was used only for the game's code and a few temporary placeholders.",
-    "Copyright 2026 Snaga & Rhopunzel. All rights reserved. Art, writing and code may not be reused without permission.",
+    "Copyright 2026 [Snaga](mailto:lazybeggaroverload@gmail.com) & Rhopunzel. All rights reserved. Art, writing and code may not be reused without permission.",
   ],
 
   // The player's name, asked after "Continue" on the end card, before Bill's
