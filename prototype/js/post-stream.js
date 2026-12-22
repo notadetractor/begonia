@@ -126,6 +126,8 @@
 
       // Make sure he's at exactly 220, then lose it.
       if (this.state.stats.rage < max) view.applyEffect({ rage: max - this.state.stats.rage });
+      // Always exactly one banner here, shown while the last message is read.
+      view.finalAlert("rage", (this.cfg.lastMessageSeconds || 0) / this.speed() + 0.8);
       await this.wait(this.cfg.lastMessageSeconds || 0);
       await this.meltdown();
     }

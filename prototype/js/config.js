@@ -343,7 +343,7 @@ window.GAME_CONFIG = {
   credits: [
     "Music: Sometimes Cats Just Barf (Instrumental) by The Misery Merchant, used with permission.",
     "No, I'm Not a Detractor is a fan-made parody. GoutSydeBill is a fictional character.",
-    "All art is human-made. AI was used only for the game's code and a few temporary placeholders.",
+    "All art and story is human-made. AI was used only for the game's code.",
     "Copyright 2026 [Snaga](mailto:lazybeggaroverload@gmail.com) & Rhopunzel. All rights reserved. Art, writing and code may not be reused without permission.",
   ],
 
@@ -388,6 +388,8 @@ window.GAME_CONFIG = {
     // pixel is crisp and the same size, with black edges around it if needed.
     // false: it always fills the screen, but pixels can look uneven.
     pixelPerfect: true,
+    // true: "Coming soon." shows over the Hang Out map.
+    hangoutComingSoon: true,
     // true: desktop icons that open something get a soft, slow glow.
     highlightWorking: true,
     // The Minigames menu. locked: true shows lockedText and can't be played,
