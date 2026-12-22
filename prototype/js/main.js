@@ -14,6 +14,9 @@
   renderCredits(document.getElementById("site-footer"), GAME_CONFIG.credits);
   window.game = { state, view, music };
 
+  // The disclaimer comes first (click or press a key to skip).
+  await showDisclaimer(GAME_CONFIG.disclaimer);
+
   // The joke loading screen plays while everything else loads.
   // Turn it off with loadingScreen.enabled in js/config.js.
   const loadingRoot = document.getElementById("loading-screen");
@@ -220,6 +223,32 @@
   };
   // GO LIVE on the monitor: the Stream window loads forever (see monitor.js).
   monitor.onGoLive = () => music.stop();
+
+  function showDisclaimer(cfg) {
+    const box = document.getElementById("disclaimer");
+    if (!cfg || !cfg.enabled || !box) return Promise.resolve();
+    box.replaceChildren();
+    for (const line of cfg.lines) {
+      const p = document.createElement("p");
+      p.textContent = line;
+      box.appendChild(p);
+    }
+    box.hidden = false;
+    box.focus();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        box.classList.add("is-leaving");
+        setTimeout(() => { box.hidden = true; box.classList.remove("is-leaving"); resolve(); }, 400);
+        window.removeEventListener("keydown", finish);
+      };
+      box.addEventListener("click", finish, { once: true });
+      window.addEventListener("keydown", finish);
+      setTimeout(finish, (cfg.seconds || 7) * 1000);
+    });
+  }
 
   // The sock account name: remembered in this browser.
   function loadPlayerName() {

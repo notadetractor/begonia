@@ -1,7 +1,8 @@
 // ============================================================
 // KHETAMARI DENTMACY — a minigame on Bill's monitor (Minigames icon).
 //
-// Khet rolls around eating everything smaller than her and grows.
+// Khet helps Bill clean: she rolls around, and things smaller than her
+// ball stick to it, so the ball keeps getting bigger (like Katamari).
 // Reach the goal size before time runs out to clear the level.
 // Levels, items and sizes are in js/config.js under khetamari; the art
 // paths are in js/assets.js under khetamari.
@@ -182,10 +183,10 @@
         if (last) {
           this.setPanel(this.cfg.winTitle, [this.cfg.winText, `Final size: ${Math.round(this.p.r)} cm`], "PLAY AGAIN", () => this.showTitle());
         } else {
-          this.setPanel(`${lv.name}: cleared!`, [`Khet reached ${Math.round(this.p.r)} cm.`, `Next: ${this.cfg.levels[this.levelIndex + 1].name}`], "NEXT LEVEL", () => { this.levelIndex++; this.startLevel(); });
+          this.setPanel(`${lv.name}: cleared!`, [`The pile reached ${Math.round(this.p.r)} cm.`, `Next: ${this.cfg.levels[this.levelIndex + 1].name}`], "NEXT LEVEL", () => { this.levelIndex++; this.startLevel(); });
         }
       } else {
-        this.setPanel("Time's up!", [`Khet only reached ${Math.round(this.p.r)} of ${lv.goal} cm.`], "TRY AGAIN", () => this.startLevel());
+        this.setPanel("Time's up!", [`The pile only reached ${Math.round(this.p.r)} of ${lv.goal} cm.`], "TRY AGAIN", () => this.startLevel());
       }
     }
 
@@ -199,12 +200,12 @@
       if (lv.stars) {
         for (let i = 0; i < lv.stars; i++) this.stars.push({ x: Math.random() * this.worldW, y: Math.random() * this.worldH, b: Math.random() < 0.15 });
       }
-      this.p = { x: this.worldW / 2, y: this.worldH / 2, vx: 0, vy: 0, r: lv.startSize, face: "right", dir: "side", chomp: 0, roll: 0, rolled: 0, stuck: [] };
+      this.p = { x: this.worldW / 2, y: this.worldH / 2, vx: 0, vy: 0, r: lv.startSize, face: "right", dir: "side", bump: 0, roll: 0, rolled: 0, stuck: [] };
       this.zoom = this.targetZoom();
       this.timeLeft = lv.seconds;
 
       // Scatter items. Each item type has a size range (in cm, same as Khet).
-      // Smaller ones are more common, so there's always something to eat.
+      // Smaller ones are more common, so there's always something to pick up.
       this.items = [];
       for (const def of lv.items) {
         const img = this.images[def.file];
@@ -260,21 +261,21 @@
       p.y = clamp(p.y + p.vy * dt, p.r, this.worldH - p.r);
       if (Math.abs(p.vx) > 2) p.face = p.vx < 0 ? "left" : "right";
       p.roll += (p.vx / Math.max(4, p.r)) * dt;
-      p.chomp = Math.max(0, p.chomp - dt);
+      p.bump = Math.max(0, p.bump - dt);
       // Rolling: which way she's going, and how far (for the animation).
       if (v > 2) p.dir = Math.abs(p.vx) >= Math.abs(p.vy) ? "side" : (p.vy > 0 ? "down" : "up");
       p.rolled += v * dt;
 
-      // Eat what's small enough; bump off what isn't.
-      const canEat = p.r * this.cfg.eatRatio;
+      // Roll up what's small enough; bump off what isn't.
+      const canPick = p.r * this.cfg.pickUpRatio;
       for (let i = this.items.length - 1; i >= 0; i--) {
         const it = this.items[i];
         const d = Math.hypot(it.x - p.x, it.y - p.y);
         if (d > p.r + it.r * 0.7) continue;
-        if (it.r <= canEat) {
+        if (it.r <= canPick) {
           this.items.splice(i, 1);
           p.r = Math.sqrt(p.r * p.r + this.cfg.growth * it.r * it.r);
-          p.chomp = 0.3;
+          p.bump = 0.25;
           // It sticks to Khet at a random spot.
           p.stuck.push({ it, a: Math.random() * Math.PI * 2 - p.roll });
           if (p.stuck.length > 40) p.stuck.shift();
@@ -331,8 +332,8 @@
       ctx.lineWidth = 2 / z;
       ctx.strokeRect(0, 0, this.worldW, this.worldH);
 
-      const eatable = p.r * this.cfg.eatRatio;
-      for (const it of this.items) this.drawItem(ctx, it, it.x, it.y, 0, it.r <= eatable ? 1 : 0.85);
+      const pickable = p.r * this.cfg.pickUpRatio;
+      for (const it of this.items) this.drawItem(ctx, it, it.x, it.y, 0, it.r <= pickable ? 1 : 0.85);
 
       // Stuck items: the ones on her far side first, then Khet, then the near side.
       const stuck = p.stuck.map((s) => ({ s, a: s.a + p.roll }));
@@ -379,7 +380,7 @@
     }
 
     // Khet: a rolling ball. One quarter turn per frame, as far as a quarter
-    // of the way around her. A quick squash when she eats something.
+    // of the way around her. A little hop when something sticks.
     drawKhet(ctx, p) {
       const side = p.dir === "side";
       const sheet = side ? this.sprites.rollRight : this.sprites.rollVert;
@@ -388,12 +389,11 @@
       const frames = Math.round(sheet.width / fs);
       let f = Math.floor(p.rolled / Math.max(1, (Math.PI * p.r) / 2)) % frames;
       if (p.dir === "up") f = (frames - f) % frames;
-      const squash = p.chomp > 0 ? 1 + Math.sin((p.chomp / 0.3) * Math.PI) * 0.12 : 1;
+      const hop = p.bump > 0 ? -Math.sin((p.bump / 0.25) * Math.PI) * p.r * 0.15 : 0;
       const d = p.r * 2.1;
       ctx.save();
-      ctx.translate(p.x, p.y);
+      ctx.translate(p.x, p.y + hop);
       if (side && p.face === "left") ctx.scale(-1, 1);
-      ctx.scale(squash, 2 - squash);
       ctx.drawImage(sheet, f * fs, 0, fs, fs, -d / 2, -d / 2, d, d);
       ctx.restore();
     }
