@@ -839,3 +839,47 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .closet-door { position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .closet-door:hover { box-shadow: inset 0 0 0 3px var(--accent); }
 .closet-door:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* ---------- Minigames menu ---------- */
+.mon-body.games-menu { padding: 16px; gap: 10px; align-items: stretch; }
+.games-title { margin: 0; font-family: var(--font-pixel); font-size: var(--fs-head); }
+.games-list { display: flex; flex-direction: column; gap: 8px; }
+.games-item {
+  font: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 12px; border: 0;
+  background: var(--win-title); color: var(--win-dark);
+  box-shadow: inset 0 0 0 2px var(--win-dark);
+}
+.games-item:hover:not(:disabled) { filter: brightness(1.08); }
+.games-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.games-item.is-locked { background: #111827; color: var(--muted); cursor: not-allowed; }
+.games-name { font-size: var(--fs-body); }
+.games-sub { font-size: var(--fs-small); }
+.roach-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.roach-choices { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.roach-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 4px 10px; }
+.roach-choice-name { font-size: var(--fs-small); font-weight: 700; }
+.roach-choice-text { font-size: var(--fs-small); opacity: 0.85; }
+
+.closet-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.closet-close { flex: none; font-size: var(--fs-small); padding: 2px 8px; }
+
+/* Desktop icons that work: a soft glow that slowly breathes. */
+.mon-icon.is-live .mon-icon-pic { position: relative; isolation: isolate; }
+.mon-icon.is-live .mon-icon-pic::before {
+  content: ""; position: absolute; inset: -6px -14px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 236, 160, 0.30), rgba(255, 236, 160, 0));
+  animation: iconGlow 2.6s ease-in-out infinite;
+}
+.mon-icon.is-live .mon-icon-label { color: #fff3c4; }
+@keyframes iconGlow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mon-icon.is-live .mon-icon-pic::before { animation: none; opacity: 0.8; } }
+
+/* Up arrows on upgrade choices: tiny pixel arrows (7x7, drawn at 2x). */
+.roach-choice-name { display: inline-flex; align-items: center; gap: 6px; }
+.roach-arrows { display: inline-flex; gap: 2px; }
+.roach-arrow {
+  width: 14px; height: 14px; image-rendering: pixelated;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cg fill='%23178a48'%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='2' y='1' width='3' height='1'/%3E%3Crect x='1' y='2' width='5' height='1'/%3E%3Crect x='0' y='3' width='7' height='1'/%3E%3Crect x='2' y='4' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}

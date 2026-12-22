@@ -30,7 +30,10 @@
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, "0")}`;
 
   class Khetamari {
-    constructor(body, { assets, config, playSound }) {
+    destroy() { this.destroyed = true; }
+
+    constructor(body, { assets, config, playSound, onMenu }) {
+      this.onMenu = onMenu;
       this.art = assets.khetamari;
       this.scene = assets.scene;
       this.cfg = config;
@@ -59,6 +62,7 @@
       this.ready = this.load().then(() => { this.showTitle(); this.resize(); });
       let last = 0;
       const frame = (now) => {
+        if (this.destroyed) return;
         const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
         last = now;
         // Only runs while the window is open and showing.
@@ -151,6 +155,12 @@
     showTitle() {
       this.mode = "title";
       this.setPanel(this.cfg.title, this.cfg.intro, "START", () => { this.levelIndex = 0; this.startLevel(); });
+      if (this.onMenu) {
+        const b = el("button", "btn khet-btn", "MENU");
+        b.type = "button";
+        b.addEventListener("click", () => this.onMenu());
+        this.panel.appendChild(b);
+      }
     }
 
     startLevel() {

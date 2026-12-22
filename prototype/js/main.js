@@ -181,6 +181,7 @@
     billConfig: GAME_CONFIG.bill,
     trinketConfig: GAME_CONFIG.trinkets,
     khetConfig: GAME_CONFIG.khetamari,
+    roachConfig: GAME_CONFIG.roachEndurers,
     playSound: (file) => music.playSfx(file),
   });
 

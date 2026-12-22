@@ -164,7 +164,59 @@ window.GAME_CONFIG = {
     sounds: ["assets/audio/sfx/nuh.mp3", "assets/audio/sfx/hissbuzz.mp3"],
   },
 
-  // Khetamari Dentmacy: the minigame behind the Minigames icon.
+  // Roach Endurers: a Vampire Survivors-style minigame. Bill attacks on his
+  // own (spit at first); survive for seconds. Upgrades come at each level.
+  roachEndurers: {
+    title: "Roach Endurers",
+    intro: [],   // lines under the title before START (none, like Vampire Survivors)
+    winTitle: "Bill endured!",
+    winText: "The swarm retreats. For now.",
+    loseTitle: "The swarm won.",
+    loseText: "Bill has been overrun by his own stuff.",
+    killWord: "squashed",
+    seconds: 180,
+    body: "assets/sprites/dsp_body_front.png",
+    faces: {
+      neutral: "assets/sprites/dsp_head_front_neutral.png",
+      angry: "assets/sprites/dsp_head_front_angry.png",
+      raging: "assets/sprites/dsp_head_front_raging.png",
+      grin: "assets/sprites/dsp_head_front_grin.png",
+    },
+    player: { hp: 100, speed: 72, magnet: 40 },
+    spit: { damage: 10, every: 0.75, speed: 170 },
+    snort: { damage: 7, every: 3, count: 6, speed: 120 },
+    // The swarm: each enemy is a random picture from sprites.
+    roach: { hp: 9, speedMin: 20, speedMax: 34, damage: 4, xp: 1, toughenOverTime: 2,
+      sprites: ["assets/ui/icons/trinket_cologne1.png", "assets/ui/icons/trinket_cologne2.png", "assets/ui/icons/trinket_cologne3.png", "assets/ui/icons/trinket_cologne4.png", "assets/ui/icons/trinket_ghost.png", "assets/ui/icons/trinket_youtube.png"] },
+    // Bigger, tougher ones that show up after a while.
+    bigRoach: { hp: 45, speedMin: 16, speedMax: 24, damage: 14, xp: 5, after: 60, chance: 0.08,
+      sprites: ["assets/ui/icons/trinket_rambo.png", "assets/ui/icons/trinket_crown.png"] },
+    spawn: { startPerSecond: 0.6, endPerSecond: 5, max: 180 },
+    swarms: [60, 120, 165],   // seconds when a ring of roaches surrounds Bill
+    swarmSize: 36,
+    xpToLevel: (level) => 3 + level * 2,
+    // Level-up choices. max = how many times each can be picked.
+    upgrades: [
+      { id: "spitDamage", name: "Extra Phlegm", text: "Spit hits harder.", max: 5 },
+      { id: "spitRate", name: "Allergy Season", text: "Spit more often.", max: 5 },
+      { id: "spitCount", name: "Double Spit", text: "One more spit each time.", max: 4 },
+      { id: "snort", name: "Clear Snort Sacs", text: "Snot flies out in every direction.", max: 4 },
+      { id: "speed", name: "Cherry Juice", text: "Move faster.", max: 3 },
+      { id: "hp", name: "Fresh Cologne", text: "More health, and heal some.", max: 3 },
+      { id: "magnet", name: "Long Arms", text: "Grab drops from farther away.", max: 3 },
+    ],
+    // One is picked at random each run. Pictures are shown at their real
+    // pixel size (same as Bill and the roaches) and repeated to make a big
+    // arena: tiles = how many across and down. mirror: flip every other tile
+    // so the edges meet (off for the office, so it isn't upside down).
+    backgrounds: [
+      { name: "Bill's Office", image: "room", tiles: [3, 3], mirror: false },
+      { name: "Hang Out", image: "assets/hangout/dspmap.png", tiles: [4, 4] },
+      { name: "Galaxy Banana", image: "galaxy", tiles: [7, 3] },
+    ],
+  },
+
+  // Khetamari Dentmacy: a minigame (locked for now; see monitor.minigames).
   // Sizes are in "cm" (Khet's radius). She can eat anything up to eatRatio x
   // her size; each bite makes her grow (growth: bigger = faster).
   // Each item line scatters count copies, sized between min and max.
@@ -292,7 +344,8 @@ window.GAME_CONFIG = {
     "Music: Sometimes Cats Just Barf (Instrumental) by [The Misery Merchant](https://www.youtube.com/watch?v=CA467zI9SE0), used with permission.",
     "No, I'm Not a Detractor is a fan-made parody. GoutSydeBill is a fictional character.",
     "Contact: [lazybeggaroverload@gmail.com](mailto:lazybeggaroverload@gmail.com)",
-    "Copyright 2026 Snaga. All rights reserved. Art, writing and code may not be reused without permission.",
+    "All art is human-made. AI was used only for the game's code and a few temporary placeholders.",
+    "Copyright 2026 Snaga & Rhopunzel. All rights reserved. Art, writing and code may not be reused without permission.",
   ],
 
   // The player's name, asked after "Continue" on the end card, before Bill's
@@ -336,6 +389,15 @@ window.GAME_CONFIG = {
     // pixel is crisp and the same size, with black edges around it if needed.
     // false: it always fills the screen, but pixels can look uneven.
     pixelPerfect: true,
+    // true: desktop icons that open something get a soft, slow glow.
+    highlightWorking: true,
+    // The Minigames menu. locked: true shows lockedText and can't be played,
+    // unless you add ?<unlock> to the page address (like ?khetamari) or type
+    // the secret word while the menu is open.
+    minigames: [
+      { id: "roach", name: "Roach Endurers", blurb: "Survive the swarm." },
+      { id: "khetamari", name: "Khetamari Dentmacy", blurb: "Roll up everything.", locked: true, lockedText: "Coming soon", unlock: "khetamari", secret: "khet" },
+    ],
     // GO LIVE opens a window with this text (for now).
     goLiveText: "Glitched until 2027",
     comingSoonText: "Coming soon.",
