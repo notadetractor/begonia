@@ -278,14 +278,18 @@
       if (!picks.length) { this.mode = "play"; return; }
       this.panel.replaceChildren();
       this.panel.hidden = false;
-      this.panel.appendChild(el("h2", "khet-title", `Level ${this.level}!`));
-      this.panel.appendChild(el("p", "khet-text", "Pick one (or press 1, 2, 3):"));
       const row = el("div", "roach-choices");
       picks.forEach((u, i) => {
         const lvl = (this.levels[u.id] || 0) + 1;
         const b = el("button", "btn roach-choice");
         b.type = "button";
-        b.append(el("span", "roach-choice-name", `${i + 1}. ${u.name}${u.max > 1 ? ` ${lvl}` : ""}`), el("span", "roach-choice-text", u.text));
+        // Name, then one little up arrow per level it will be at.
+        const name = el("span", "roach-choice-name", u.name);
+        const arrows = el("span", "roach-arrows");
+        arrows.setAttribute("aria-label", `level ${lvl}`);
+        for (let n = 0; n < lvl; n++) arrows.appendChild(el("span", "roach-arrow"));
+        name.appendChild(arrows);
+        b.append(name, el("span", "roach-choice-text", u.text));
         b.addEventListener("click", () => {
           this.levels[u.id] = lvl;
           this.apply(u.id);

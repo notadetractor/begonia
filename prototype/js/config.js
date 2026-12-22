@@ -168,7 +168,7 @@ window.GAME_CONFIG = {
   // own (spit at first); survive for seconds. Upgrades come at each level.
   roachEndurers: {
     title: "Roach Endurers",
-    intro: ["Bill's colognes and trinkets have turned on him. Move to survive; he spits on his own.", "Arrow keys or WASD, or hold the mouse. Pick up the blue drops to level up. Esc pauses."],
+    intro: [],   // lines under the title before START (none, like Vampire Survivors)
     winTitle: "Bill endured!",
     winText: "The swarm retreats. For now.",
     loseTitle: "The swarm won.",
@@ -185,7 +185,6 @@ window.GAME_CONFIG = {
     player: { hp: 100, speed: 72, magnet: 40 },
     spit: { damage: 10, every: 0.75, speed: 170 },
     snort: { damage: 7, every: 3, count: 6, speed: 120 },
-    cough: { damage: 5, radius: 26 },
     // The swarm: each enemy is a random picture from sprites.
     roach: { hp: 9, speedMin: 20, speedMax: 34, damage: 4, xp: 1, toughenOverTime: 2,
       sprites: ["assets/ui/icons/trinket_cologne1.png", "assets/ui/icons/trinket_cologne2.png", "assets/ui/icons/trinket_cologne3.png", "assets/ui/icons/trinket_cologne4.png", "assets/ui/icons/trinket_ghost.png", "assets/ui/icons/trinket_youtube.png"] },
@@ -201,10 +200,9 @@ window.GAME_CONFIG = {
       { id: "spitDamage", name: "Extra Phlegm", text: "Spit hits harder.", max: 5 },
       { id: "spitRate", name: "Allergy Season", text: "Spit more often.", max: 5 },
       { id: "spitCount", name: "Double Spit", text: "One more spit each time.", max: 4 },
-      { id: "snort", name: "Snort", text: "Snot flies out in every direction.", max: 4 },
-      { id: "cough", name: "Cough Cloud", text: "Roaches near Bill take damage.", max: 4 },
-      { id: "speed", name: "Gout Meds", text: "Move faster.", max: 3 },
-      { id: "hp", name: "New Cologne", text: "More health, and heal some.", max: 3 },
+      { id: "snort", name: "Clear Snort Sacs", text: "Snot flies out in every direction.", max: 4 },
+      { id: "speed", name: "Cherry Juice", text: "Move faster.", max: 3 },
+      { id: "hp", name: "Fresh Cologne", text: "More health, and heal some.", max: 3 },
       { id: "magnet", name: "Long Arms", text: "Grab drops from farther away.", max: 3 },
     ],
     // One is picked at random each run. Pictures are shown at their real
