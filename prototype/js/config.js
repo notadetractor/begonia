@@ -216,19 +216,19 @@ window.GAME_CONFIG = {
     ],
   },
 
-  // Khetamari Dentmacy: a minigame (locked for now; see monitor.minigames).
-  // Sizes are in "cm" (Khet's radius). She can eat anything up to eatRatio x
-  // her size; each bite makes her grow (growth: bigger = faster).
+  // Khetamari Dentmacy: Khet helps Bill clean by rolling up his stuff.
+  // Sizes are in "cm" (the ball's radius). Things up to pickUpRatio x the
+  // ball's size stick to it, and each one makes it bigger (growth: bigger = faster).
   // Each item line scatters count copies, sized between min and max.
   khetamari: {
     title: "Khetamari Dentmacy",
-    intro: ["Khet is hungry. Roll around and eat everything smaller than her.", "Arrow keys or WASD, or hold the mouse on the game. Reach the goal size before time runs out!"],
-    winTitle: "Khet ate everything.",
-    winText: "Even the galaxy banana is a little worried.",
+    intro: ["Bill's place is a mess. Help Khet clean up by rolling up his stuff!", "Small things stick first; the more you pick up, the bigger the things you can roll up. Arrow keys or WASD, or hold the mouse."],
+    winTitle: "Bill's place is spotless.",
+    winText: "Even the galaxy banana got tidied up.",
     clearSound: "",         // a sound when a level is cleared ("" = none)
     speed: 60,
-    khetScreenSize: 0.07,   // how big Khet looks on screen (the camera zooms out as she grows)
-    eatRatio: 0.8,
+    khetScreenSize: 0.07,   // how big Khet looks on screen (the camera zooms out as the pile grows)
+    pickUpRatio: 0.8,
     growth: 0.5,
     levels: [
       {
@@ -361,9 +361,21 @@ window.GAME_CONFIG = {
   // username). They aren't in the random name pool; each shows up between
   // min and max times per stream, using their own messages.
   specialChatters: {
-    names: ["DentingTiger", "WaydeR"],
+    names: ["DentingLiger", "WaydeR"],
     min: 1,
     max: 2,
+  },
+
+  // The disclaimer shown first, before the loading screen (South Park style).
+  // Click or press a key to skip it. enabled: false turns it off.
+  disclaimer: {
+    enabled: true,
+    seconds: 7,
+    lines: [
+      "Everything in this game is made up. Every character and event, even the ones that seem a lot like real people, is fictional and exists purely for parody.",
+      "Any resemblance to an actual streamer has been exaggerated... badly.",
+      "This game contains crude humor and probably shouldn't be played by anyone.",
+    ],
   },
 
   // Bill's monitor: the desktop after "Continue" on the end card.
