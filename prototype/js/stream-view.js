@@ -188,7 +188,8 @@
 
         // Announce when a stat crosses into warning or alert.
         const before = this.lastDanger[key] || "ok";
-        if (danger !== before && danger !== "ok" && this.items.size) {
+        // (Not during Nightbot's takeover: it gets one banner at the very end.)
+        if (danger !== before && danger !== "ok" && this.items.size && !this.inAfterStream) {
           this.banner(
             danger === "alert" ? `220 — ${STAT_NAMES[key]}` : `220 WARNING — ${STAT_NAMES[key]}`,
             danger
@@ -329,14 +330,20 @@
     }
 
     // Big flashing message across the stream for the 220 WARNING / 220.
-    banner(text, level) {
+    // Only one at a time: a new one replaces whatever is showing.
+    banner(text, level, seconds = 2.6) {
+      for (const old of this.$("pop-layer").querySelectorAll(".alert-banner")) old.remove();
       const el = document.createElement("div");
       el.className = `alert-banner alert-${level}`;
       el.textContent = text;
-      // Stack under any banner that's still showing.
-      el.style.marginBottom = `${this.$("pop-layer").querySelectorAll(".alert-banner").length * 46}px`;
+      el.style.animationDuration = `${seconds}s`;
       this.$("pop-layer").appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      setTimeout(() => el.remove(), seconds * 1000);
+    }
+
+    // The one banner at the end of Nightbot's takeover: "220 — Rage".
+    finalAlert(key, seconds) {
+      this.banner(`220 — ${STAT_NAMES[key]}`, "alert", seconds);
     }
 
     react(kind) {
@@ -348,6 +355,7 @@
     // Bill thinks the stream is over, but the LIVE badge stays on and the
     // clock counts up in red.
     startOvertime() {
+      this.inAfterStream = true;
       this.$("live-badge").textContent = "LIVE";
       this.$("live-badge").classList.add("is-live");
       const clock = this.$("clock");
@@ -440,6 +448,8 @@
     }
 
     hideAfterStream() {
+      this.inAfterStream = false;
+      for (const old of this.$("pop-layer").querySelectorAll(".alert-banner")) old.remove();
       clearInterval(this.overtimeTimer);
       this.stopGlitch();
       this.$("clock").classList.remove("is-overtime");

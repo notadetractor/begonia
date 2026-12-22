@@ -221,6 +221,8 @@
             box.replaceChildren(el("p", "mon-soon-text", this.cfg.comingSoonText));
           };
           box.appendChild(img);
+          // "Coming soon" over the map until Hang Out does something.
+          if (this.cfg.hangoutComingSoon !== false) box.appendChild(el("p", "mon-map-soon", this.cfg.comingSoonText));
           body.appendChild(box);
           this.mapBox = box;
           this.mapImg = img;
