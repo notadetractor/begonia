@@ -116,11 +116,13 @@ window.ASSET_MANIFEST = {
   avatar: { file: "assets/sprites/dsp_head_34_babymouth.png", crop: [20, 9, 24, 26], scale: 2, box: 52 },
 
   // Khetamari Dentmacy sprites (placeholders; originals in art-source/minigames/khetamari/).
+  // Khet rolling (art by snoodd; the original GIFs are in art-source).
+  // Each sheet is frames side by side: rollRight = rolling sideways
+  // (flipped for left), rollVert = rolling down (played backwards for up).
   khetamari: {
-    left: "assets/minigames/khetamari/khet_left.png",
-    right: "assets/minigames/khetamari/khet_right.png",
-    chompLeft: "assets/minigames/khetamari/khet_chomp_left.png",
-    chompRight: "assets/minigames/khetamari/khet_chomp_right.png",
+    rollRight: "assets/minigames/khetamari/khet_roll_right.png",
+    rollVert: "assets/minigames/khetamari/khet_roll_vert.png",
+    frameSize: 64,
   },
 
   // Trinkets closet (Bill's monitor). Sizes and spots are in art pixels.

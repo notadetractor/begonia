@@ -77,8 +77,8 @@
 
     async load() {
       const a = this.art;
-      const [left, right, chompLeft, chompRight] = await Promise.all([a.left, a.right, a.chompLeft, a.chompRight].map(loadImage));
-      this.sprites = { left, right, chompLeft, chompRight };
+      const [rollRight, rollVert] = await Promise.all([a.rollRight, a.rollVert].map(loadImage));
+      this.sprites = { rollRight, rollVert };
       // Every picture any level uses, loaded once.
       const files = new Set();
       for (const lv of this.cfg.levels) {
@@ -199,7 +199,7 @@
       if (lv.stars) {
         for (let i = 0; i < lv.stars; i++) this.stars.push({ x: Math.random() * this.worldW, y: Math.random() * this.worldH, b: Math.random() < 0.15 });
       }
-      this.p = { x: this.worldW / 2, y: this.worldH / 2, vx: 0, vy: 0, r: lv.startSize, face: "right", chomp: 0, roll: 0, stuck: [] };
+      this.p = { x: this.worldW / 2, y: this.worldH / 2, vx: 0, vy: 0, r: lv.startSize, face: "right", dir: "side", chomp: 0, roll: 0, rolled: 0, stuck: [] };
       this.zoom = this.targetZoom();
       this.timeLeft = lv.seconds;
 
@@ -261,6 +261,9 @@
       if (Math.abs(p.vx) > 2) p.face = p.vx < 0 ? "left" : "right";
       p.roll += (p.vx / Math.max(4, p.r)) * dt;
       p.chomp = Math.max(0, p.chomp - dt);
+      // Rolling: which way she's going, and how far (for the animation).
+      if (v > 2) p.dir = Math.abs(p.vx) >= Math.abs(p.vy) ? "side" : (p.vy > 0 ? "down" : "up");
+      p.rolled += v * dt;
 
       // Eat what's small enough; bump off what isn't.
       const canEat = p.r * this.cfg.eatRatio;
@@ -335,11 +338,7 @@
       const stuck = p.stuck.map((s) => ({ s, a: s.a + p.roll }));
       const ring = p.r * 0.85;
       for (const { s, a } of stuck) if (Math.sin(a) < 0) this.drawItem(ctx, s.it, p.x + Math.cos(a) * ring, p.y + Math.sin(a) * ring * 0.8, a, 1, 0.8);
-      const spr = p.chomp > 0 ? (p.face === "left" ? this.sprites.chompLeft : this.sprites.chompRight) : (p.face === "left" ? this.sprites.left : this.sprites.right);
-      if (spr) {
-        const h = p.r * 2.3, w = (spr.width / spr.height) * h;
-        ctx.drawImage(spr, p.x - w / 2, p.y - h / 2, w, h);
-      }
+      this.drawKhet(ctx, p);
       for (const { s, a } of stuck) if (Math.sin(a) >= 0) this.drawItem(ctx, s.it, p.x + Math.cos(a) * ring, p.y + Math.sin(a) * ring * 0.8, a, 1, 0.8);
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -379,13 +378,34 @@
       ctx.fillRect(0, VIEW_H - 3, Math.round(VIEW_W * f), 2);
     }
 
+    // Khet: a rolling ball. One quarter turn per frame, as far as a quarter
+    // of the way around her. A quick squash when she eats something.
+    drawKhet(ctx, p) {
+      const side = p.dir === "side";
+      const sheet = side ? this.sprites.rollRight : this.sprites.rollVert;
+      if (!sheet) return;
+      const fs = this.art.frameSize;
+      const frames = Math.round(sheet.width / fs);
+      let f = Math.floor(p.rolled / Math.max(1, (Math.PI * p.r) / 2)) % frames;
+      if (p.dir === "up") f = (frames - f) % frames;
+      const squash = p.chomp > 0 ? 1 + Math.sin((p.chomp / 0.3) * Math.PI) * 0.12 : 1;
+      const d = p.r * 2.1;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (side && p.face === "left") ctx.scale(-1, 1);
+      ctx.scale(squash, 2 - squash);
+      ctx.drawImage(sheet, f * fs, 0, fs, fs, -d / 2, -d / 2, d, d);
+      ctx.restore();
+    }
+
     drawTitleArt() {
-      const s = this.sprites && this.sprites.right;
+      const s = this.sprites && this.sprites.rollRight;
       if (!s) return;
       const ctx = this.ctx;
       const t = performance.now() / 1000;
-      const k = 2;
-      ctx.drawImage(s, VIEW_W / 2 - s.width * k / 2, 22 + Math.sin(t * 3) * 3, s.width * k, s.height * k);
+      const fs = this.art.frameSize;
+      const f = Math.floor(t * 4) % Math.round(s.width / fs);
+      ctx.drawImage(s, f * fs, 0, fs, fs, VIEW_W / 2 - fs / 2, 18 + Math.round(Math.sin(t * 3) * 3), fs, fs);
     }
   }
 
