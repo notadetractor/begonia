@@ -95,6 +95,30 @@ StreamMusic.prototype.playSfx = function (file, volume) {
   } catch (e) { /* no sound, no problem */ }
 };
 
+// Tiny made-up sounds (no files): "good" is a rising chirp, "bad" a low buzz.
+// Same SOUND button as everything else.
+StreamMusic.prototype.playBlip = function (kind, volume = 0.25) {
+  if (this.muted || !kind) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    this.ctx = this.ctx || new Ctx();
+    const ctx = this.ctx, t = ctx.currentTime;
+    const notes = kind === "good" ? [[660, 0, 0.07], [990, 0.07, 0.11]] : [[180, 0, 0.12], [140, 0.1, 0.18]];
+    for (const [freq, start, len] of notes) {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = kind === "good" ? "square" : "sawtooth";
+      osc.frequency.setValueAtTime(freq, t + start);
+      gain.gain.setValueAtTime(0.0001, t + start);
+      gain.gain.exponentialRampToValueAtTime(volume, t + start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + start + len);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + start);
+      osc.stop(t + start + len + 0.02);
+    }
+  } catch (e) { /* no sound, no problem */ }
+};
+
 // Bill's reaction sounds (js/config.js, billSounds): when Bill reads a
 // message of the listed type, sometimes play one. Each sound plays at most
 // maxEach times per stream, so they stay rare.
@@ -129,12 +153,13 @@ function renderCredits(footer, lines) {
   footer.replaceChildren();
   for (const line of lines || []) {
     const p = document.createElement("p");
-    const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+    const re = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g;
     let last = 0, m;
     while ((m = re.exec(line))) {
       p.append(line.slice(last, m.index));
       const a = document.createElement("a");
-      a.href = m[2]; a.textContent = m[1]; a.target = "_blank"; a.rel = "noopener";
+      a.href = m[2]; a.textContent = m[1];
+      if (!m[2].startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
       p.append(a);
       last = re.lastIndex;
     }

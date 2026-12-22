@@ -87,6 +87,14 @@
       onEvent: (type, data) => {
         if (type === "end") music.stop();
         if (type === "read") billSounds.onRead(data.chat.category);
+        if (type === "deleted") {
+          const ds = GAME_CONFIG.deleteSounds;
+          if (ds) {
+            const s = ds.goodTypes.includes(data.chat.category) ? ds.good : ds.bad;
+            if (s === "good" || s === "bad") music.playBlip(s, ds.volume);
+            else music.playSfx(s, ds.volume);
+          }
+        }
         // When the stream ends, play the after-stream instead of the results.
         if (type === "end" && postRows) return startAfterStream();
         view.handle(type, data);
@@ -104,9 +112,27 @@
     // Cap the step so a hidden tab or a slow frame doesn't skip gameplay.
     const dt = Math.min((now - lastFrame) / 1000, 0.1);
     lastFrame = now;
-    stream.update(dt);
+    stream.update(dt * gameSpeed());
     if (stream.running) requestAnimationFrame(loop);
   }
+
+  // SPEED: cycles through GAME_CONFIG.speeds. Remembered in this browser.
+  const speeds = GAME_CONFIG.speeds || [1];
+  let speedIndex = 0;
+  try { speedIndex = Math.max(0, speeds.indexOf(parseFloat(localStorage.getItem("gameSpeed")))); } catch (e) { /* no storage here */ }
+  const speedBtn = document.getElementById("speed-button");
+  function gameSpeed() { return speeds[speedIndex] || 1; }
+  function showSpeed() {
+    speedBtn.textContent = `SPEED ${gameSpeed()}x`;
+    speedBtn.setAttribute("aria-label", `Chat speed ${gameSpeed()} times. Click to change.`);
+  }
+  speedBtn.addEventListener("click", () => {
+    speedIndex = (speedIndex + 1) % speeds.length;
+    try { localStorage.setItem("gameSpeed", String(gameSpeed())); } catch (e) { /* no storage here */ }
+    showSpeed();
+  });
+  showSpeed();
+  window.game.speed = gameSpeed;
 
   // SKIP TO NIGHTBOT: before or during the stream, jump to the after-stream.
   const skipBtn = document.getElementById("skip-button");
@@ -128,6 +154,7 @@
       scene: view.rig,
       usernames: content.chatPool.usernames,
       // The sound column: a name like seal_laugh means assets/audio/sfx/seal_laugh.mp3.
+      speed: gameSpeed,
       playSound: (name) => music.playSfx(name.includes("/") ? name : `assets/audio/sfx/${name}.mp3`),
     });
     post.run(postRows);
@@ -186,7 +213,8 @@
     await monitor.show(GAME_CONFIG.playerName.fadeSeconds ?? 0.8);
     view.hideAfterStream();
     screen.hidden = true;
-    skipBtn.hidden = true;  // nothing to skip on Bill's monitor
+    skipBtn.hidden = true;
+    speedBtn.hidden = true;  // nothing to skip on Bill's monitor
     screen.classList.remove("is-leaving");
   };
   // GO LIVE on the monitor: the Stream window loads forever (see monitor.js).

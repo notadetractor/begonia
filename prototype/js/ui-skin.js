@@ -35,7 +35,10 @@
     const setScale = () => {
       const small = window.innerWidth < 700 || window.innerHeight < 560;
       const scale = small ? Math.max(1, ui.pixelScale - 1) : ui.pixelScale;
-      root.setProperty("--ui-px", `${scale}px`);
+      // On screens set to 125% or 150%, round so each art pixel is a whole
+      // number of real screen pixels (otherwise borders look uneven).
+      const dpr = window.devicePixelRatio || 1;
+      root.setProperty("--ui-px", `${Math.max(1, Math.round(scale * dpr)) / dpr}px`);
       // The cursor grows with the rest of the UI (unless cursor.scale is a number).
       if (ui.cursor) {
         const s = ui.cursor.scale === "ui" || !ui.cursor.scale ? scale : ui.cursor.scale;

@@ -68,7 +68,8 @@
       const w = this.canvas.width;
       const h = this.canvas.height;
       let k;
-      if (this.zoom === "bill") k = Math.max(2, Math.floor((h * 0.75) / 64));
+      // Even zoom (2x, 4x...) so its pixels line up with the monitor's 2x art.
+      if (this.zoom === "bill") k = Math.max(2, Math.floor((h * 0.75) / 128) * 2);
       else k = Math.max(1, Math.ceil(Math.max(w / s.width, h / s.height)));
       const fx = (s.billPosition.x + 32) * k;
       const fy = (s.billPosition.y + (this.zoom === "bill" ? 36 : 30)) * k;

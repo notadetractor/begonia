@@ -62,9 +62,28 @@
         item.button = b;
         this.buttons.appendChild(b);
       }
+      // The doors: one big button over the closet until it's opened.
+      this.doorBtn = el("button", "closet-door");
+      this.doorBtn.type = "button";
+      this.doorBtn.setAttribute("aria-label", "Open the closet doors");
+      this.doorBtn.title = "Open the closet";
+      this.doorBtn.addEventListener("click", () => this.openDoor());
+      this.buttons.appendChild(this.doorBtn);
       this.ready = true;
       this.resize();
-      this.openDoor();
+      this.closeDoor();
+    }
+
+    // Closed again every time the window opens; click the doors to open.
+    closeDoor() {
+      if (!this.ready) return;
+      cancelAnimationFrame(this.raf);
+      this.doorFrame = 0;
+      this.isOpen = false;
+      this.doorBtn.hidden = false;
+      this.setButtonsEnabled(false);
+      this.message = "";
+      this.draw();
     }
 
     // Shelf spots go left to right, top shelf first.
@@ -75,7 +94,9 @@
 
     // The door swings open every time the window opens.
     openDoor() {
-      if (!this.ready) return;
+      if (!this.ready || this.isOpen) return;
+      this.isOpen = true;
+      this.doorBtn.hidden = true;
       cancelAnimationFrame(this.raf);
       const frames = this.art.doorFrames || 1;
       const total = this.art.doorSeconds || 0.4;
@@ -88,7 +109,7 @@
         this.doorFrame = Math.min(frames - 1, Math.floor((t / total) * frames));
         this.draw();
         if (t < total) this.raf = requestAnimationFrame(step);
-        else { this.doorFrame = frames - 1; this.draw(); this.setButtonsEnabled(true); }
+        else { this.doorFrame = frames - 1; this.draw(); this.setButtonsEnabled(true); if (this.items[0]) this.items[0].button.focus({ preventScroll: true }); }
       };
       this.doorFrame = 0;
       this.raf = requestAnimationFrame(step);
@@ -130,7 +151,8 @@
 
     updateStatus() {
       const n = this.onSet.length;
-      this.status.textContent = `On set: ${n}/${this.max}` + (this.message ? ` · ${this.message}` : " · Click a trinket to put it on Bill's set.");
+      const hint = this.isOpen ? "Click a trinket to put it on Bill's set." : "Click the doors to open the closet.";
+      this.status.textContent = `On set: ${n}/${this.max} · ` + (this.message || hint);
     }
 
     // Biggest whole-number scale that fits the window, so pixels stay crisp.

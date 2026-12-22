@@ -77,7 +77,7 @@ window.ASSET_MANIFEST = {
   // prototype (assets/ui/icons/icon_*.png); the rest are the artist's
   // trinkets. Labels can be renamed freely.
   monitor: {
-    iconScale: 3,
+    iconScale: 2,   // every desktop icon at 2x: same pixel size as the windows
     // "opens" names the window an icon opens: stream, rgb, hangout, webcam or taskmgr.
     // Icons without one open a "Coming soon" window for now.
     // The artist's originals are in art-source/ui/icons/; these are the game's copies.
@@ -181,8 +181,10 @@ window.ASSET_MANIFEST = {
     // counted from the image's top-left corner (x across, y down).
     cursor: {
       scale: "ui", // "ui" = same size as the rest of the UI (3x, or 2x on small screens); or a number: 1 = the art's own 32x32 size
+      // Both frames share one hotspot: the artist placed the pressed frame so
+      // the hoof bends at the knuckle, so the frames must not shift.
       normal:  { file: "assets/ui/piggycursorC1.png", hotspot: [2, 6] },
-      pressed: { file: "assets/ui/piggycursorC2.png", hotspot: [1, 13] }, // while the mouse button is held
+      pressed: { file: "assets/ui/piggycursorC2.png", hotspot: [2, 6] }, // while the mouse button is held
     },
   },
 

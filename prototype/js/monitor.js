@@ -48,7 +48,8 @@
     img.onload = () => {
       const big = Math.max(img.naturalWidth, img.naturalHeight);
       // Whole-number enlargement keeps pixels crisp; art bigger than the box is shrunk to fit.
-      const k = big > box ? box / big : Math.min(maxScale, Math.floor(box / big));
+      // Every icon uses the same scale (iconScale), so all their pixels match.
+      const k = big * maxScale <= box ? maxScale : big > box ? box / big : Math.floor(box / big);
       img.style.width = `${img.naturalWidth * k}px`;
       img.style.height = `${img.naturalHeight * k}px`;
     };
@@ -85,9 +86,21 @@
     }
 
     // Scale the 1280x720 screen to fit the browser window.
+    // Fits the screen in steps of half a screen pixel per page pixel. The
+    // monitor's art is drawn at 2x, so each art pixel is always a whole
+    // number of screen pixels: same size everywhere, nothing blurry.
+    // Only screens too small for 1x get a fractional (slightly soft) scale.
     fit() {
-      this.scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-      this.stage.style.setProperty("--mon-scale", this.scale);
+      const dpr = window.devicePixelRatio || 1;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      let s = Math.min(vw / W, vh / H);
+      if (this.cfg.pixelPerfect !== false && s * dpr >= 1) s = Math.floor(s * dpr * 2) / 2 / dpr;
+      this.scale = s;
+      this.stage.style.setProperty("--mon-scale", s);
+      // Line the corner up with real screen pixels.
+      const snap = (v) => Math.round(v * dpr) / dpr;
+      this.stage.style.left = `${snap((vw - W * s) / 2)}px`;
+      this.stage.style.top = `${snap((vh - H * s) / 2)}px`;
     }
 
     // fadeSeconds > 0: the screen starts black and the desktop fades in,
@@ -365,7 +378,7 @@
         });
       } else {
         this.wm.open(id);
-        if (id === "trinkets" && this.closet) this.closet.openDoor();
+        if (id === "trinkets" && this.closet) this.closet.closeDoor();
       }
     }
 

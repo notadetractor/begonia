@@ -47,7 +47,8 @@
   }
 
   class PostStream {
-    constructor({ config, state, view, scene, usernames, playSound }) {
+    constructor({ config, state, view, scene, usernames, playSound, speed }) {
+      this.speed = speed || (() => 1);
       this.playSound = playSound || (() => {});
       this.cfg = config;
       this.state = state;
@@ -56,8 +57,9 @@
       this.usernames = usernames;
     }
 
+    // Waits are shortened by the SPEED button (2x = half as long).
     wait(seconds) {
-      return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+      return new Promise((resolve) => setTimeout(resolve, (seconds * 1000) / this.speed()));
     }
 
     async run(rows) {
@@ -92,7 +94,7 @@
         const sound = row.sound || (extra.has(index) ? xl.sound : "");
         if (sound) {
           const [name, delay] = sound.split("@");
-          setTimeout(() => this.playSound(name.trim()), (parseFloat(delay) || 0) * 1000);
+          setTimeout(() => this.playSound(name.trim()), ((parseFloat(delay) || 0) * 1000) / this.speed());
         }
         if (row.message) {
           const user = row.username.toLowerCase() === "random"

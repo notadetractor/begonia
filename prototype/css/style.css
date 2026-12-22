@@ -596,9 +596,10 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .mon-stage {
   /* Centered on the screen at any size, even when the screen is smaller
      than the 720-tall desktop (it's then shrunk to fit). */
-  position: absolute; left: 50%; top: 50%; flex: none;
+  position: absolute; left: 0; top: 0; flex: none;   /* left/top set by monitor.js */
   width: var(--mon-w, 1280px); height: 720px;
-  transform: translate(-50%, -50%) scale(var(--mon-scale, 1));
+  transform-origin: 0 0;
+  transform: scale(var(--mon-scale, 1));
   background: #000;
   /* Window art at 2x here, smaller than the main game window. */
   --ui-px: 2px;
@@ -834,3 +835,7 @@ button.tb-btn:hover { background: rgba(255, 255, 255, 0.25); }
 .khet-btn { margin-top: 4px; }
 
 .skip-btn { letter-spacing: 0.5px; }
+
+.closet-door { position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.closet-door:hover { box-shadow: inset 0 0 0 3px var(--accent); }
+.closet-door:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }

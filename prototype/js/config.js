@@ -13,12 +13,16 @@ window.GAME_CONFIG = {
   },
 
   stream: {
-    durationSeconds: 60,   // how long a stream lasts
-    firstChatAt: 1.0,      // seconds before the first chat appears
-    chatIntervalMin: 1.5,  // shortest gap between chat messages (seconds)
-    chatIntervalMax: 2.0,  // longest gap between chat messages (seconds)
-    readDelaySeconds: 6.5, // how long you have to delete a message before Bill reads it
+    durationSeconds: 90,   // how long a stream lasts (at speed 1x)
+    firstChatAt: 2.0,      // seconds before the first chat appears
+    chatIntervalMin: 3.5,  // shortest gap between chat messages (seconds)
+    chatIntervalMax: 4.5,  // longest gap between chat messages (seconds)
+    readDelaySeconds: 9,   // how long you have to delete a message before Bill reads it
   },
+
+  // The SPEED button at the top cycles through these. 1 = normal (the
+  // timings above); 2 = everything twice as fast, Nightbot included.
+  speeds: [1, 1.5, 2],
 
   // ------------------------------------------------------------
   // STATS
@@ -69,17 +73,17 @@ window.GAME_CONFIG = {
   //   If nobody moderates, the stream nets 20 - 30 = -10 Self-Regard.
   chatMix: {
     dent: {
-      count: 10,
+      count: 7,
       onRead:   { selfRegard: +3, rage: -1 },          // praise calms him down a little
       onDelete: { paranoia: +4, selfRegard: -1 },      // "why are my mods deleting my fans?"
     },
     neutral: {
-      count: 12,
+      count: 8,
       onRead:   { selfRegard: +1, paranoia: +1 },      // attention is nice... but why are they asking that?
       onDelete: { paranoia: +1 },
     },
     detractor: {
-      count: 6,
+      count: 5,
       onRead:   { selfRegard: -6, rage: +5, paranoia: +3 },
       onDelete: { rage: -1 },                          // one less troll
     },
@@ -125,6 +129,16 @@ window.GAME_CONFIG = {
     fadeInSeconds: 2.5,
     fadeOutSeconds: 3,
     sfxVolume: 0.7,         // sound effects (0 to 1); the SOUND button mutes both
+  },
+
+  // A sound when you delete a message: good for the types in goodTypes
+  // (trolls), bad for anything else (a dent or a normal chatter).
+  // Use "good"/"bad" for the built-in blips, or a file path to an .mp3.
+  deleteSounds: {
+    goodTypes: ["detractor"],
+    good: "good",
+    bad: "bad",
+    volume: 0.25,
   },
 
   // Bill's reaction sounds while he reads chat. When he reads a message of
@@ -195,7 +209,7 @@ window.GAME_CONFIG = {
       {
         name: "Hang Out",
         background: "assets/hangout/dspmap.png", backgroundScale: 2,
-        startSize: 12, goal: 40, seconds: 75,
+        startSize: 12, goal: 40, seconds: 110,
         items: [
         { file: "assets/ui/icons/trinket_cologne1.png", count: 3, min: 4, max: 10 },
         { file: "assets/ui/icons/trinket_cologne2.png", count: 3, min: 4, max: 10 },
@@ -230,7 +244,7 @@ window.GAME_CONFIG = {
         worldWidth: 900, worldHeight: 720, stars: 320,
         banners: ["assets/backgrounds/monitor/banner-night-L.png", "assets/backgrounds/monitor/banner-night-R.png"],
         bannerScale: 3,
-        startSize: 20, goal: 65, seconds: 100,
+        startSize: 20, goal: 65, seconds: 150,
         items: [
         { file: "assets/ui/icons/trinket_cologne1.png", count: 5, min: 8, max: 16 },
         { file: "assets/ui/icons/trinket_cologne2.png", count: 5, min: 8, max: 16 },
@@ -277,6 +291,7 @@ window.GAME_CONFIG = {
   credits: [
     "Music: Sometimes Cats Just Barf (Instrumental) by [The Misery Merchant](https://www.youtube.com/watch?v=CA467zI9SE0), used with permission.",
     "No, I'm Not a Detractor is a fan-made parody. GoutSydeBill is a fictional character.",
+    "Contact: [lazybeggaroverload@gmail.com](mailto:lazybeggaroverload@gmail.com)",
     "Copyright 2026 Snaga. All rights reserved. Art, writing and code may not be reused without permission.",
   ],
 
@@ -317,6 +332,10 @@ window.GAME_CONFIG = {
       { kind: "Gameplay",          titles: ["This Game Is Broken", "Graphics Are Great. Music Is Great."] },
     ],
     titleMaxLength: 40,
+    // true: the monitor only grows in steps (1x, 1.5x, 2x...), so every art
+    // pixel is crisp and the same size, with black edges around it if needed.
+    // false: it always fills the screen, but pixels can look uneven.
+    pixelPerfect: true,
     // GO LIVE opens a window with this text (for now).
     goLiveText: "Glitched until 2027",
     comingSoonText: "Coming soon.",
