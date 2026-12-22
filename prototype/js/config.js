@@ -395,7 +395,7 @@ window.GAME_CONFIG = {
     // the secret word while the menu is open.
     minigames: [
       { id: "roach", name: "Roach Endurers", blurb: "Survive the swarm." },
-      { id: "khetamari", name: "Khetamari Dentmacy", blurb: "Roll up everything.", locked: true, lockedText: "Coming soon", unlock: "khetamari", secret: "khet" },
+      { id: "khetamari", name: "Khetamari Dentmacy", blurb: "Roll up everything." },
     ],
     // GO LIVE opens a window with this text (for now).
     goLiveText: "Glitched until 2027",
